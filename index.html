@@ -54,7 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tiny{font-size:12.5px}
 .mono{font-family:var(--mono)}
 .num{font-variant-numeric:tabular-nums}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.primary:hover{filter:brightness(1.05)}
@@ -265,7 +265,10 @@ table.data input{padding:6px 8px;border-radius:8px;min-width:0}
 
 <script>
 /* =========================== CONFIG (edit these) =========================== */
-const LEASE_PER_HANDHELD = 20;          // $ per handheld per month
+const LEASE_PER_HANDHELD = 39;          // $ per handheld per month (lease option)
+const HANDHELD_PRICE = 399;             // $ one-time purchase price per handheld
+const GO_PRICE = 199;                   // ELLA Go one-time purchase price
+const GO_LEASE = 20;                    // ELLA Go lease, $ per month
 const CONTRACT_MONTHS = 12;             // lease term
 const RATE = { pct: 2.75, fixed: 0.15 };// PLACEHOLDER card processing rate charged to merchants — set the real rate before launch
 const PARTNER_SHARE = 0.50;             // reseller share of per-transaction fees (leases excluded)
@@ -409,9 +412,9 @@ function pageHome(){
     <div>
       <div class="eyebrow">Voice-first point of sale</div>
       <h1 style="margin-top:12px">Ella listens.<br>Your servers <em>serve.</em></h1>
-      <p class="lead">A handheld that hears the order as your guest speaks, in English or Spanish, lets the server confirm it at the table, sends it to the kitchen and takes the payment. Built on Sunmi hardware, free to get started.</p>
+      <p class="lead">A handheld that hears the order as your guest speaks, in English or Spanish, lets the server confirm it at the table, sends it to the kitchen and takes the payment. Built on Sunmi hardware. Buy it or lease it.</p>
       <div class="ctas"><a class="btn primary" href="#pricing">Get ELLA for my restaurant</a><a class="btn" href="#partners">Become a reseller</a></div>
-      <div class="facts"><div><b>$0</b>handheld upfront</div><div><b>$${LEASE_PER_HANDHELD}/mo</b>per handheld lease</div><div><b>EN + ES</b>voice ordering</div></div>
+      <div class="facts"><div><b>$${HANDHELD_PRICE}</b>to buy a handheld</div><div><b>$${LEASE_PER_HANDHELD}/mo</b>or lease each one</div><div><b>EN + ES</b>voice ordering</div></div>
     </div>
     <div class="stage" aria-label="Example: a guest's spoken order turning into a kitchen ticket">
       <div class="bar"><span class="live"><i></i>Listening</span><span id="heroLang">Table 12 · Seat 3 · English, then Español</span></div>
@@ -447,7 +450,7 @@ function pageHome(){
     <div class="steps">
       <div class="step"><span class="n">STEP 1</span><h3>Send your menu</h3><p class="muted">Upload a PDF or a photo. ELLA reads the items and prices, and you check them in the portal.</p></div>
       <div class="step"><span class="n">STEP 2</span><h3>Draw your floor</h3><p class="muted">Set up your areas and tables, and choose which printer gets food and which gets drinks.</p></div>
-      <div class="step"><span class="n">STEP 3</span><h3>Start taking orders</h3><p class="muted">Handhelds arrive ready to go. Free devices, $${LEASE_PER_HANDHELD} a month each, on a ${CONTRACT_MONTHS}-month agreement.</p></div>
+      <div class="step"><span class="n">STEP 3</span><h3>Start taking orders</h3><p class="muted">Handhelds arrive ready to go. Buy each one for $${HANDHELD_PRICE}, or lease it for $${LEASE_PER_HANDHELD} a month on a ${CONTRACT_MONTHS}-month agreement.</p></div>
     </div>
   </div></section>
 
@@ -466,7 +469,7 @@ function deviceArt(kind){
 function productCard(kind){
   if(kind==='handheld') return `<div class="product"><div class="art">${deviceArt('handheld')}</div>
     <div><span class="pill wave">ELLA Handheld</span><h3 style="margin-top:10px;font-size:24px">Take the order, the payment and the receipt at the table</h3></div>
-    <div class="price"><b>$0</b><span class="muted">device · then $${LEASE_PER_HANDHELD}/month per handheld · ${CONTRACT_MONTHS}-month agreement</span></div>
+    <div class="price"><b>$${HANDHELD_PRICE}</b><span class="muted">one time · or lease for $${LEASE_PER_HANDHELD}/month per handheld (${CONTRACT_MONTHS}-month agreement)</span></div>
     <ul><li>Sunmi Android handheld with built-in receipt printer</li><li>Voice ordering in English and Spanish, with noise-reducing microphones</li><li>Tap, chip and swipe payments at the table</li><li>Split checks, auto-gratuity, food/alcohol receipts</li></ul>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#products">See all products</a><a class="btn" href="#pricing">See pricing</a></div></div>`;
   return `<div class="product"><div class="art">${deviceArt('station')}</div>
@@ -481,14 +484,14 @@ function footer(){ return `<footer class="site"><div class="wrap"><div>${logo()}
 
 function pagePricing(sub){
   return `<section class="hero" style="padding-bottom:24px"><div class="wrap">
-    <div class="eyebrow">Pricing</div><h1 style="margin-top:12px;font-size:clamp(36px,5vw,60px)">Free handhelds. One simple lease.</h1>
-    <p class="lead">No upfront hardware cost. You pay a monthly lease for each handheld you use and a per-transaction fee on card payments.</p></div></section>
+    <div class="eyebrow">Pricing</div><h1 style="margin-top:12px;font-size:clamp(36px,5vw,60px)">Buy or lease. Your choice.</h1>
+    <p class="lead">Buy each handheld outright for a one-time $${HANDHELD_PRICE}, or lease it for $${LEASE_PER_HANDHELD} a month. Software is included either way, and card payments have a per-transaction fee.</p></div></section>
   <section style="padding:0 0 56px"><div class="wrap" style="display:grid;gap:20px">
     <div style="overflow-x:auto"><table class="ptable">
       <tr><th>What</th><th>Price</th><th>Details</th></tr>
-      <tr><td><b>ELLA Handheld</b></td><td><b>$0</b> device<br><b>$${LEASE_PER_HANDHELD}</b><span class="muted"> / month each</span></td><td class="muted">Free Sunmi handheld, leased at $${LEASE_PER_HANDHELD} per handheld per month on a ${CONTRACT_MONTHS}-month agreement. Add handhelds any time from your portal.</td></tr>
+      <tr><td><b>ELLA Handheld</b></td><td><b>$${HANDHELD_PRICE}</b><span class="muted"> one time</span><br><span class="muted">or </span><b>$${LEASE_PER_HANDHELD}</b><span class="muted"> / month lease</span></td><td class="muted">Sunmi handheld with ELLA installed. Buy it outright for $${HANDHELD_PRICE} per handheld, or lease it for $${LEASE_PER_HANDHELD} per handheld per month on a ${CONTRACT_MONTHS}-month agreement. Add handhelds any time from your portal.</td></tr>
       <tr><td><b>ELLA Cash Station</b></td><td><b>Quote</b></td><td class="muted">Countertop Sunmi register for the host stand, bar or takeout counter. Ask us for pricing.</td></tr>
-      <tr><td><b>ELLA Go</b> <span class="pill warn" style="font-size:11px">Coming soon</span></td><td><b>Low lease</b></td><td class="muted">Payments-only handheld with a receipt printer for shops, salons and food trucks. <a href="#products">See products</a>.</td></tr>
+      <tr><td><b>ELLA Go</b></td><td><b>$${GO_PRICE}</b><span class="muted"> one time</span><br><span class="muted">or </span><b>$${GO_LEASE}</b><span class="muted"> / month lease</span></td><td class="muted">Payments-only handheld with a receipt printer for shops, salons and food trucks. Buy it for $${GO_PRICE}, or lease it for $${GO_LEASE} a month on a ${CONTRACT_MONTHS}-month agreement. <a href="#products">See products</a>.</td></tr>
       <tr><td><b>Card payments</b></td><td><b>${rateText()}</b><span class="muted"> per transaction</span></td><td class="muted">Tap, chip and swipe. Cash payments have no fee. Deposits land in your bank account.</td></tr>
       <tr><td><b>Software</b></td><td><b>Included</b></td><td class="muted">Voice ordering (English and Spanish), floor plan, kitchen and bar printing, split checks, online reservations, employees and time clock, merchant portal, menu updates.</td></tr>
     </table></div>
@@ -497,7 +500,7 @@ function pagePricing(sub){
       <div class="calc"><h3>What will ELLA cost me?</h3>
         <label class="f">Handhelds <span class="h" id="qHH">4 handhelds</span><input type="range" min="1" max="20" value="4" id="calcHH"></label>
         <label class="f">Monthly card sales <span class="h" id="qCS">$80,000</span><input type="range" min="10000" max="400000" step="5000" value="80000" id="calcCS"></label>
-        <div class="muted small">Estimated monthly cost</div><div class="out num" id="calcOut"></div><div class="muted small" id="calcBreak"></div></div>
+        <div class="muted small">Estimated monthly cost if you lease</div><div class="out num" id="calcOut"></div><div class="muted small" id="calcBreak"></div></div>
       ${contactForm(sub==='contact')}
     </div>
   </div></section>${footer()}`;
@@ -507,7 +510,7 @@ const PRODUCTS=[
   {key:'handheld',name:'ELLA Handheld',tag:'For restaurants',status:null,
    head:'Hears the order, prints the ticket, takes the payment.',
    blurb:'Our flagship device for servers. A dual-microphone array picks up the guest’s order in a noisy dining room, in English or Spanish, and the built-in printer hands over the receipt at the table.',
-   price:`<b>$0</b><span class="muted">device · $${LEASE_PER_HANDHELD}/month per handheld · ${CONTRACT_MONTHS}-month agreement</span>`,
+   price:`<b>$${HANDHELD_PRICE}</b><span class="muted">one time · or lease for $${LEASE_PER_HANDHELD}/month per handheld (${CONTRACT_MONTHS}-month agreement)</span>`,
    specs:[['Voice ordering','English and Spanish, dual noise-reducing microphones'],['Printer','Built-in 80mm receipt and ticket printer'],['Payments','Tap to pay: contactless cards and phone wallets'],['Screen','6.75" HD+ touchscreen'],['Connectivity','Wi-Fi and 4G LTE'],['System','Android 14 (Sunmi V3 PLUS)']],
    cta:'<a class="btn primary" href="#pricing/contact">Request a demo</a>'},
   {key:'station',name:'ELLA Cash Station',tag:'For the counter, bar and host stand',status:null,
@@ -516,12 +519,12 @@ const PRODUCTS=[
    price:`<b style="font-size:28px">Pricing on request</b>`,
    specs:[['Screen','15.6" Full HD touchscreen'],['Printer','Built-in 80mm receipt printer'],['Cash drawer','Printer-driven 16" drawer, opens on cash payments'],['Payments','Optional customer-facing screen with tap to pay'],['Connectivity','Wi-Fi 6 and Ethernet'],['System','Android 14 (Sunmi D3 80mm)']],
    cta:'<a class="btn" href="#pricing/contact">Request a quote</a>'},
-  {key:'go',name:'ELLA Go',tag:'For shops, salons, food trucks and services',status:'Coming soon',
+  {key:'go',name:'ELLA Go',tag:'For shops, salons, food trucks and services',status:null,
    head:'Take payments and print receipts anywhere. No voice needed.',
    blurb:'A low-cost handheld for businesses that don’t take table orders. Ring up a sale, let the customer tap their card or phone, and print the receipt in one device.',
-   price:`<b style="font-size:28px">Low monthly lease</b><span class="muted">pricing announced at launch</span>`,
+   price:`<b>$${GO_PRICE}</b><span class="muted">one time · or lease for $${GO_LEASE}/month (${CONTRACT_MONTHS}-month agreement)</span>`,
    specs:[['Payments','Tap to pay: contactless cards and phone wallets'],['Printer','Built-in 58mm receipt printer'],['Screen','5.5" HD touchscreen'],['Connectivity','Wi-Fi, 4G LTE and Bluetooth'],['System','Android 14, Google certified'],['Voice ordering','Not included']],
-   cta:'<a class="btn" href="#pricing/contact">Join the waitlist</a>'}
+   cta:'<a class="btn" href="#pricing/contact">Get ELLA Go</a>'}
 ];
 function goArt(){ return `<svg viewBox="0 0 220 160" width="220" height="160" aria-hidden="true"><rect x="84" y="16" width="52" height="130" rx="10" fill="var(--ink)"/><rect x="89" y="40" width="42" height="70" rx="4" fill="var(--surface)"/><rect x="94" y="48" width="32" height="5" rx="2" fill="var(--accent)"/><rect x="94" y="58" width="24" height="4" rx="2" fill="var(--line)"/><rect x="94" y="66" width="28" height="4" rx="2" fill="var(--line)"/><rect x="94" y="92" width="32" height="12" rx="3" fill="var(--wave)"/><rect x="96" y="8" width="28" height="12" rx="2" fill="var(--ticket)" stroke="var(--line)"/><path d="M100 124 q10 -8 20 0" stroke="var(--surface)" stroke-width="3" fill="none"/></svg>`; }
 function pageProducts(){
@@ -551,7 +554,7 @@ function pageProducts(){
       ${row('Built-in printer',p=>p.key==='go'?'58mm':'80mm')}
       ${row('Tap to pay',p=>p.key==='station'?'With customer screen':'Yes')}
       ${row('Cash drawer',p=>p.key==='station'?'Yes':p.key==='handheld'?'Opens the station’s drawer':'No')}
-      ${row('Price',p=>p.key==='handheld'?`$0 device + $${LEASE_PER_HANDHELD}/month`:p.key==='station'?'Quote':'Announced at launch')}
+      ${row('Price',p=>p.key==='handheld'?`$${HANDHELD_PRICE} one time, or $${LEASE_PER_HANDHELD}/month lease`:p.key==='station'?'Quote':`$${GO_PRICE} one time, or $${GO_LEASE}/month lease`)}
     </table></div>
   </div></section>
   <section style="padding:48px 0"><div class="wrap">
@@ -624,7 +627,8 @@ function contactForm(focus){
   return `<form class="form" id="contactForm" ${focus?'data-focus="1"':''}><h3>Get ELLA for my restaurant</h3>
     <div class="two"><label class="f" for="c_name">Your name<input id="c_name" required autocomplete="name"></label><label class="f" for="c_rest">Restaurant<input id="c_rest" required></label></div>
     <div class="two"><label class="f" for="c_email">Email<input id="c_email" type="email" required autocomplete="email"></label><label class="f" for="c_phone">Phone<input id="c_phone" autocomplete="tel"></label></div>
-    <div class="two"><label class="f" for="c_hh">Handhelds needed<input id="c_hh" type="number" min="1" value="3"></label><label class="f" for="c_station">Cash station?<select id="c_station"><option>No</option><option>Yes, send a quote</option><option>Not sure</option></select></label></div>
+    <div class="two"><label class="f" for="c_hh">Handhelds needed<input id="c_hh" type="number" min="1" value="3"></label><label class="f" for="c_plan">Buy or lease?<select id="c_plan"><option>Buy ($${HANDHELD_PRICE} each)</option><option>Lease ($${LEASE_PER_HANDHELD}/month each)</option><option>Not sure yet</option></select></label></div>
+    <div class="two"><label class="f" for="c_station">Cash station?<select id="c_station"><option>No</option><option>Yes, send a quote</option><option>Not sure</option></select></label></div>
     <button class="btn primary" type="submit">Request a demo</button><p class="tiny muted">We'll reach out within one business day.</p></form>`;
 }
 
@@ -1080,7 +1084,7 @@ function render(){
 function updateCalc(){ const hh=+($('#calcHH')||{}).value||4, cs=+($('#calcCS')||{}).value||80000; if(!$('#calcOut')) return;
   const lease=hh*LEASE_PER_HANDHELD, fees=cs*RATE.pct/100+(cs/52)*RATE.fixed;
   $('#qHH').textContent=hh+' handheld'+(hh>1?'s':''); $('#qCS').textContent=money(cs,0);
-  $('#calcOut').textContent=money(lease+fees,0); $('#calcBreak').textContent=`${money(lease,0)} lease + about ${money(fees,0)} in card fees (example rate, $52 average check)`; }
+  $('#calcOut').textContent=money(lease+fees,0); $('#calcBreak').textContent=`${money(lease,0)} lease + about ${money(fees,0)} in card fees (example rate, $52 average check). Buying instead: ${money(hh*HANDHELD_PRICE,0)} once, then about ${money(fees,0)}/month in card fees.`; }
 
 /* =========================== EVENTS =========================== */
 document.addEventListener('click',e=>{
@@ -1161,7 +1165,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault(); const f=e.target; const v=id=>($('#'+id)||{}).value||'';
-  if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),handhelds:+v('c_hh')||null,station:v('c_station'),createdAt:Date.now()});
+  if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),handhelds:+v('c_hh')||null,plan:v('c_plan'),station:v('c_station'),createdAt:Date.now()});
     f.innerHTML=`<h3>Thanks, ${esc(v('c_name'))}.</h3><p class="muted">We’ll contact you about ELLA for ${esc(v('c_rest'))} within one business day.</p>`; }
   if(f.id==='capForm'){ const c={source:'capital',name:v('k_name'),restaurant:v('k_rest'),email:v('k_email'),use:v('k_use'),createdAt:Date.now()}; Store.set('leads',uid('k'),c); S.capJoined=c; render(); const t=$('#capnotify'); t&&t.scrollIntoView({block:'center'}); }
   if(f.id==='applyForm'){ const app={name:v('a_name'),company:v('a_co'),email:v('a_email'),phone:v('a_phone'),area:v('a_area'),background:v('a_exp'),reach:v('a_reach'),note:v('a_note'),status:'pending',createdAt:Date.now()};
