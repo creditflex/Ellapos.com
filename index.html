@@ -569,13 +569,7 @@ function pagePricing(sub){
       <tr><td><b>Financing</b></td><td><b>Monthly payments</b></td><td class="muted">Prefer not to pay for devices up front? Choose “Finance it” at checkout and apply with our equipment-financing partner. Decisions take minutes, subject to approval.</td></tr>
     </table></div>
     <p class="note">The card processing rate shown (${rateText()}) is a placeholder until ELLA's processing pricing is final.</p>
-    <div class="cols">
-      <div class="calc"><h3>What will ELLA cost me?</h3>
-        <label class="f">Stations (devices running ELLA) <span class="h" id="qHH">4 stations</span><input type="range" min="1" max="20" value="4" id="calcHH"></label>
-        <label class="f">Monthly card sales <span class="h" id="qCS">$80,000</span><input type="range" min="10000" max="400000" step="5000" value="80000" id="calcCS"></label>
-        <div class="muted small">Estimated monthly cost</div><div class="out num" id="calcOut"></div><div class="muted small" id="calcBreak"></div></div>
-      ${contactForm(sub==='contact')}
-    </div>
+    <div style="max-width:760px;width:100%;margin:8px auto 0">${contactForm(sub==='contact')}</div>
   </div></section>${footer()}`;
 }
 /* =========================== PRODUCTS PAGE =========================== */
@@ -835,11 +829,13 @@ function pageInvestors(){
 }
 
 function contactForm(focus){
+  const STATES=['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
   return `<form class="form" id="contactForm" ${focus?'data-focus="1"':''}><h3>Get ELLA for my restaurant</h3>
     <div class="two"><label class="f" for="c_name">Your name<input id="c_name" required autocomplete="name"></label><label class="f" for="c_rest">Restaurant<input id="c_rest" required></label></div>
-    <div class="two"><label class="f" for="c_email">Email<input id="c_email" type="email" required autocomplete="email"></label><label class="f" for="c_phone">Phone<input id="c_phone" autocomplete="tel"></label></div>
-    <div class="two"><label class="f" for="c_hh">Handhelds needed<input id="c_hh" type="number" min="1" value="3"></label><label class="f" for="c_plan">Paying for devices<select id="c_plan"><option>Pay in full ($${HANDHELD_PRICE} each)</option><option>Finance (monthly payments)</option><option>Not sure yet</option></select></label></div>
-    <div class="two"><label class="f" for="c_station">Cash station?<select id="c_station"><option>No</option><option>Yes, send a quote</option><option>Not sure</option></select></label></div>
+    <div class="two"><label class="f" for="c_email">Email<input id="c_email" type="email" required autocomplete="email"></label><label class="f" for="c_phone">Phone<input id="c_phone" type="tel" autocomplete="tel"></label></div>
+    <div class="two"><label class="f" for="c_city">Town or city<input id="c_city" required autocomplete="address-level2"></label><label class="f" for="c_state">State<select id="c_state" required autocomplete="address-level1"><option value="">Choose a state</option>${STATES.map(x=>`<option${x==='IL'?'':''}>${x}</option>`).join('')}</select></label></div>
+    <div class="two"><label class="f" for="c_rev">Monthly revenue<input id="c_rev" required inputmode="decimal" placeholder="$ e.g. 85,000" pattern=".*[0-9].*" title="Enter your average monthly sales in dollars, e.g. 85,000"></label><label class="f" for="c_hh">Handhelds needed<input id="c_hh" type="number" min="1" value="3"></label></div>
+    <div class="two"><label class="f" for="c_station">Need a register?<select id="c_station"><option>No</option><option>Yes</option><option>Not sure</option></select></label></div>
     <button class="btn primary" type="submit">Request a demo</button><p class="tiny muted">We'll reach out within one business day.</p></form>`;
 }
 
@@ -1507,6 +1503,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='c_rev'){ const n=parseFloat(el.value.replace(/[^0-9.]/g,'')); if(Number.isFinite(n)&&n>0) el.value='$'+Math.round(n).toLocaleString('en-US'); }
   if(el.closest&&el.closest('#checkoutForm')) saveCheckoutDraft();
   if(el.dataset.mf){ const items=menuDoc().items.map(x=>({...x})); const it=items[+el.dataset.i]; if(!it) return; const f=el.dataset.mf;
     if(f==='price'){ const v=parseFloat(el.value.replace(/[^0-9.]/g,'')); if(!Number.isFinite(v)){ el.value=Number(it.price).toFixed(2); toast('Enter a price like 12.50'); return; } if(r2(v)===it.price){ el.value=v.toFixed(2); return; } it.price=r2(v); }
@@ -1549,8 +1546,8 @@ document.addEventListener('submit',e=>{
       'Ship to':`${order.addr}, ${order.city}, ${order.state} ${order.zip}`,'Items':lines.map(l=>`${l.qty} × ${l.name} @ $${l.price}`).join('; '),'Devices total':money(order.total),'Payment':order.pay==='finance'?'Finance it (send financing application)':'Pay in full (send invoice + payment link)',
       'Software':`${n} station${n===1?'':'s'} × $${SOFTWARE_PER_STATION} = ${money(order.monthly)}/month`,'Agreed to software terms':'Yes'},order.email);
     S.lastOrder=order; CART={}; lsSet('ella-cart',CART); S.co=null; go('checkout/done'); return; }
-  if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),handhelds:+v('c_hh')||null,plan:v('c_plan'),station:v('c_station'),createdAt:Date.now()});
-    emailForm(`Demo request · ${v('c_rest')}`,{'Form':'Request a demo','Name':v('c_name'),'Restaurant':v('c_rest'),'Email':v('c_email'),'Phone':v('c_phone'),'Handhelds needed':v('c_hh'),'Paying for devices':v('c_plan'),'Cash station':v('c_station')},v('c_email'));
+  if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),city:v('c_city'),state:v('c_state'),revenue:v('c_rev'),handhelds:+v('c_hh')||null,register:v('c_station'),createdAt:Date.now()});
+    emailForm(`Demo request · ${v('c_rest')} · ${v('c_city')}, ${v('c_state')}`,{'Form':'Request a demo','Name':v('c_name'),'Restaurant':v('c_rest'),'Email':v('c_email'),'Phone':v('c_phone'),'Town or city':v('c_city'),'State':v('c_state'),'Monthly revenue':v('c_rev'),'Handhelds needed':v('c_hh'),'Needs a register':v('c_station')},v('c_email'));
     f.innerHTML=`<h3>Thanks, ${esc(v('c_name'))}.</h3><p class="muted">We’ll contact you about ELLA for ${esc(v('c_rest'))} within one business day.</p>`; }
   if(f.id==='invForm'){ const c={source:'investor',name:v('i_name'),firm:v('i_firm'),email:v('i_email'),phone:v('i_phone'),message:v('i_msg'),accredited:!!$('#i_acc').checked,createdAt:Date.now()}; Store.set('leads',uid('inv'),c);
     emailForm(`Investor inquiry · ${c.name}${c.firm?' · '+c.firm:''}`,{'Form':'Investors','Name':c.name,'Firm':c.firm,'Email':c.email,'Phone':c.phone,'Accredited investor':c.accredited?'Yes':'No','Message':c.message},c.email); S.invJoined=c; render(); const t=$('#invcontact'); t&&t.scrollIntoView({block:'center'}); }
