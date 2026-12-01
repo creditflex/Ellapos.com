@@ -306,6 +306,9 @@ label.f.inline input{width:auto;padding:8px 10px}
 nav.top a.navcta{color:var(--accent-ink);margin-left:6px}
 nav.top a.navcta:hover{background:var(--accent);color:var(--accent-ink);filter:brightness(.95)}
 @media (max-width:520px){ header.site .wrap{flex-wrap:wrap;row-gap:8px} header.site nav.top{margin-left:0;width:100%;justify-content:flex-start;gap:2px} header.site nav.top a.navcta{margin-left:auto} }
+.products.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1060px){ .products.three{grid-template-columns:1fr 1fr} }
+@media (max-width:820px){ .products.three{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -509,8 +512,8 @@ function pageHome(){
   </div></section>
 
   <section class="band"><div class="wrap">
-    <div class="sec-head"><h2>Two devices. One system.</h2><p>Both run ELLA on Sunmi hardware. Your menu, floor plan and checks stay in sync between them.</p></div>
-    <div class="products">${productCard('handheld')}${productCard('station')}</div>
+    <div class="sec-head"><h2>Three devices. One system.</h2><p>All run ELLA on Sunmi hardware. Your menu, prices, checks and reports stay in sync between them.</p></div>
+    <div class="products three">${productCard('handheld')}${productCard('go')}${productCard('station')}</div>
   </div></section>
 
   <section class="band"><div class="wrap">
@@ -539,7 +542,12 @@ function productCard(kind){
     <div><span class="pill wave">ELLA Handheld</span><h3 style="margin-top:10px;font-size:24px">Take the order, the payment and the receipt at the table</h3></div>
     <div class="price"><b>$${HANDHELD_PRICE}</b><span class="muted">per handheld · plus $${SOFTWARE_PER_STATION}/month software</span></div>
     <ul><li>Sunmi Android handheld with built-in receipt printer</li><li>Voice ordering in English and Spanish, with noise-reducing microphones</li><li>Tap, chip and swipe payments at the table</li><li>Split checks, auto-gratuity, food/alcohol receipts</li></ul>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="addcart" data-key="handheld">Add to cart</button><a class="btn" href="#products">See all products</a></div></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="addcart" data-key="handheld">Add to cart</button><a class="btn" href="#products">Details</a></div></div>`;
+  if(kind==='go') return `<div class="product"><div class="art">${goArt()}</div>
+    <div><span class="pill wave">ELLA Go</span><h3 style="margin-top:10px;font-size:24px">Take payments and print receipts anywhere</h3></div>
+    <div class="price"><b>$${GO_PRICE}</b><span class="muted">one time · plus $${SOFTWARE_PER_STATION}/month software</span></div>
+    <ul><li>Low-cost handheld for shops, salons, food trucks and counters</li><li>Tap to pay: contactless cards and phone wallets</li><li>Built-in 58mm receipt printer</li><li>Same reports and portal as your other devices</li></ul>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="addcart" data-key="go">Add to cart</button><a class="btn" href="#products">Details</a></div></div>`;
   return `<div class="product"><div class="art">${deviceArt('station')}</div>
     <div><span class="pill">ELLA Cash Station</span><h3 style="margin-top:10px;font-size:24px">A countertop register for the host stand, bar and takeout</h3></div>
     <div class="price"><b style="font-size:28px">Pricing on request</b></div>
