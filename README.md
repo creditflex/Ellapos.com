@@ -5,10 +5,9 @@ Files:
 - favicon.svg: the ELLA "E" browser icon
 - robots.txt: lets search engines index the site
 - ELLA-Pitch-Deck.pdf: the investor pitch deck (download on the Investors page)
-- deck/: one image per slide for the deck viewer on the Investors page
 
 ## Deploy on Render
-1. Upload these files AND the `deck` folder to the root of your GitHub repo (e.g. `ellapos-site`). On GitHub, drag the whole unzipped folder contents in at once so the `deck` folder comes along.
+1. Upload these files to the root of your GitHub repo (e.g. `ellapos-site`). The pitch deck slide pictures are built into index.html, so no folders are needed.
 2. Render: New > Static Site > pick the repo. Build command: leave empty (or `echo done`). Publish directory: `.`
 3. Settings > Custom Domains: add `ellapos.com` and `www.ellapos.com`.
 4. GoDaddy DNS: delete the old `@` A record, any `www` CNAME and any AAAA records, and turn off forwarding. Then add:
