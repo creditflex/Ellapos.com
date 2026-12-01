@@ -303,6 +303,9 @@ label.f.inline input{width:auto;padding:8px 10px}
 .cols>*{min-width:0}
 .slidemissing{aspect-ratio:16/9;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--sunk);color:var(--muted);border-radius:12px}
 .slidemissing b{color:var(--ink);font-size:18px}
+nav.top a.navcta{color:var(--accent-ink);margin-left:6px}
+nav.top a.navcta:hover{background:var(--accent);color:var(--accent-ink);filter:brightness(.95)}
+@media (max-width:520px){ header.site .wrap{flex-wrap:wrap;row-gap:8px} header.site nav.top{margin-left:0;width:100%;justify-content:flex-start;gap:2px} header.site nav.top a.navcta{margin-left:auto} }
 </style>
 </head>
 <body>
@@ -458,9 +461,8 @@ function renderHeader(){
   const s=S.session;
   $('#hdr').innerHTML = logo() + (inPortal
     ? `<nav class="top"><span class="pill wave">${r==='merchant'?'Merchant portal':'Partner portal'}</span><a href="#home" class="hide-sm">Website</a><a href="#" data-act="signout">Sign out</a></nav>`
-    : `<nav class="top"><a href="#home" class="${r==='home'?'on':''} hide-sm">Overview</a><a href="#products" class="${r==='products'?'on':''}">Products</a><a href="#pricing" class="${r==='pricing'?'on':''}">Pricing</a><a href="#capital" class="${r==='capital'?'on':''} hide-sm">Capital</a><a href="#investors" class="${r==='investors'?'on':''} hide-sm">Investors</a><a href="#partners" class="${r==='partners'?'on':''} hide-xs">Partners</a>
-       <a href="#cart" class="cartlink ${r==='cart'||r==='checkout'?'on':''}" aria-label="Cart, ${cartCount()} item${cartCount()===1?'':'s'}">${ICONS_CART}${cartCount()?`<span class="badge num">${cartCount()}</span>`:''}</a>
-       ${s?`<a class="btn sm dark" href="#${s.role}">My portal</a>`:''}</nav>`);
+    : `<nav class="top"><a href="#home" class="${r==='home'?'on':''}">Overview</a><a href="#products" class="${r==='products'?'on':''}">Products</a><a class="btn sm primary navcta" href="#pricing/contact">Request a demo</a>
+       ${cartCount()?`<a href="#cart" class="cartlink ${r==='cart'||r==='checkout'?'on':''}" aria-label="Cart, ${cartCount()} item${cartCount()===1?'':'s'}">${ICONS_CART}<span class="badge num">${cartCount()}</span></a>`:''}</nav>`);
 }
 
 /* =========================== PUBLIC PAGES =========================== */
@@ -544,10 +546,11 @@ function productCard(kind){
     <ul><li>Sunmi desktop terminal with receipt printer</li><li>Cash drawer that opens automatically on cash payments</li><li>Same menu, floor plan and checks as your handhelds</li><li>Kitchen display and printer routing</li></ul>
     <a class="btn" href="#pricing/contact">Request a quote</a></div>`;
 }
-function footer(){ return `<footer class="site"><div class="wrap"><div>${logo()}<p style="margin-top:10px;max-width:30em">Voice-first point of sale for full-service restaurants. Built and first used at Caribana Island Bar &amp; Grill in Skokie, Illinois.</p></div>
-  <div style="display:flex;gap:28px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Product</b><a href="#home">Overview</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="#capital">Business Capital</a><a href="#investors">Investors</a><a href="#pricing/contact">Request a demo</a></div>
+function footer(){ return `<footer class="site"><div class="wrap"><div>${logo()}<p style="margin-top:10px;max-width:30em">Voice-first point of sale for full-service restaurants. Built and first used at Caribana Island Bar &amp; Grill in Skokie, Illinois.</p><p style="margin-top:8px">Questions? <a href="mailto:support@ellapos.com">support@ellapos.com</a></p></div>
+  <div style="display:flex;gap:28px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Product</b><a href="#home">Overview</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="#pricing/contact">Request a demo</a><a href="#cart">Cart</a></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Company</b><a href="#capital">Business Capital</a><a href="#investors">Investors</a><a href="mailto:support@ellapos.com">Contact us</a></div>
   <div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Partners</b><a href="#partners">Reseller program</a><a href="#partners/apply">Apply</a></div>
-  <div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Account</b><a href="#signin">Sign in</a><a href="#signin">Merchant portal</a><a href="#signin">Partner portal</a></div></div></div></footer>`; }
+  <div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Account</b>${S.session?`<a href="#${S.session.role}">My portal</a>`:`<a href="#signin">Sign in</a>`}<a href="#signin">Merchant portal</a><a href="#signin">Partner portal</a></div></div></div></footer>`; }
 
 function pagePricing(sub){
   return `<section class="hero" style="padding-bottom:24px"><div class="wrap">
@@ -1408,6 +1411,19 @@ function updateCalc(){ const hh=+($('#calcHH')||{}).value||4, cs=+($('#calcCS')|
   $('#qHH').textContent=hh+' station'+(hh>1?'s':''); $('#qCS').textContent=money(cs,0);
   $('#calcOut').textContent=money(soft+fees,0); $('#calcBreak').textContent=`${money(soft,0)} software + about ${money(fees,0)} in card fees (example rate, $52 average check). Devices are a one-time cost: ${money(hh*HANDHELD_PRICE,0)} for ${hh} handheld${hh>1?'s':''}, paid in full or financed.`; }
 
+/* =========================== FORM EMAILS =========================== */
+// Every website form is emailed to SUPPORT_EMAIL through FormSubmit (formsubmit.co), a free form-to-email service for static sites.
+// The very first submission sends an activation email to SUPPORT_EMAIL: click "Activate Form" in it once, and every later submission arrives as an email.
+const SUPPORT_EMAIL='support@ellapos.com';
+const FORM_ENDPOINT='https://formsubmit.co/ajax/'+SUPPORT_EMAIL;
+const inArtifactPreview=()=>!!(window.claude&&typeof window.claude.use==='function');
+async function emailForm(subject,fields,replyTo){
+  const body={_subject:subject,_template:'table',_captcha:'false',...(replyTo?{_replyto:replyTo}:{}),'Sent from':location.href.split('#')[0]+' · '+new Date().toLocaleString('en-US'),...fields};
+  try{ const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({})); if(r.ok&&String(j.success)!=='false') return true; }catch(e){}
+  if(!inArtifactPreview()) toast(`We couldn’t send that just now. Please email ${SUPPORT_EMAIL}.`);
+  return false;
+}
 /* =========================== EVENTS =========================== */
 function saveCheckoutDraft(){ const v=id=>($('#'+id)||{}).value||''; const pay=(document.querySelector('input[name=o_pay]:checked')||{}).value||'full';
   S.co={biz:v('o_biz'),dba:v('o_dba'),name:v('o_name'),title:v('o_title'),email:v('o_email'),phone:v('o_phone'),addr:v('o_addr'),city:v('o_city'),state:v('o_state'),zip:v('o_zip'),pay,agree:!!($('#o_agree')||{}).checked}; }
@@ -1528,14 +1544,24 @@ document.addEventListener('submit',e=>{
     const lines=cartLines().map(({key,name,price,qty})=>({key,name,price,qty})), n=cartCount();
     const now=new Date(); const number='ELLA-'+String(now.getFullYear()).slice(2)+String(now.getMonth()+1).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
     const order={number,...c,state:c.state.trim().toUpperCase(),lines,total:cartTotal(),stations:n,monthly:n*SOFTWARE_PER_STATION,status:c.pay==='finance'?'financing-pending':'invoice-pending',createdAt:Date.now()};
-    Store.set('orders',uid('o'),order); S.lastOrder=order; CART={}; lsSet('ella-cart',CART); S.co=null; go('checkout/done'); return; }
+    Store.set('orders',uid('o'),order);
+    emailForm(`New order ${number} · ${order.dba||order.biz} · ${order.pay==='finance'?'Financing':'Pay in full'}`,{'Order':number,'Business (legal)':order.biz,'Restaurant (DBA)':order.dba,'Contact':`${order.name} (${order.title})`,'Email':order.email,'Phone':order.phone,
+      'Ship to':`${order.addr}, ${order.city}, ${order.state} ${order.zip}`,'Items':lines.map(l=>`${l.qty} × ${l.name} @ $${l.price}`).join('; '),'Devices total':money(order.total),'Payment':order.pay==='finance'?'Finance it (send financing application)':'Pay in full (send invoice + payment link)',
+      'Software':`${n} station${n===1?'':'s'} × $${SOFTWARE_PER_STATION} = ${money(order.monthly)}/month`,'Agreed to software terms':'Yes'},order.email);
+    S.lastOrder=order; CART={}; lsSet('ella-cart',CART); S.co=null; go('checkout/done'); return; }
   if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),handhelds:+v('c_hh')||null,plan:v('c_plan'),station:v('c_station'),createdAt:Date.now()});
+    emailForm(`Demo request · ${v('c_rest')}`,{'Form':'Request a demo','Name':v('c_name'),'Restaurant':v('c_rest'),'Email':v('c_email'),'Phone':v('c_phone'),'Handhelds needed':v('c_hh'),'Paying for devices':v('c_plan'),'Cash station':v('c_station')},v('c_email'));
     f.innerHTML=`<h3>Thanks, ${esc(v('c_name'))}.</h3><p class="muted">We’ll contact you about ELLA for ${esc(v('c_rest'))} within one business day.</p>`; }
-  if(f.id==='invForm'){ const c={source:'investor',name:v('i_name'),firm:v('i_firm'),email:v('i_email'),phone:v('i_phone'),message:v('i_msg'),accredited:!!$('#i_acc').checked,createdAt:Date.now()}; Store.set('leads',uid('inv'),c); S.invJoined=c; render(); const t=$('#invcontact'); t&&t.scrollIntoView({block:'center'}); }
-  if(f.id==='capForm'){ const c={source:'capital',name:v('k_name'),restaurant:v('k_rest'),email:v('k_email'),use:v('k_use'),createdAt:Date.now()}; Store.set('leads',uid('k'),c); S.capJoined=c; render(); const t=$('#capnotify'); t&&t.scrollIntoView({block:'center'}); }
+  if(f.id==='invForm'){ const c={source:'investor',name:v('i_name'),firm:v('i_firm'),email:v('i_email'),phone:v('i_phone'),message:v('i_msg'),accredited:!!$('#i_acc').checked,createdAt:Date.now()}; Store.set('leads',uid('inv'),c);
+    emailForm(`Investor inquiry · ${c.name}${c.firm?' · '+c.firm:''}`,{'Form':'Investors','Name':c.name,'Firm':c.firm,'Email':c.email,'Phone':c.phone,'Accredited investor':c.accredited?'Yes':'No','Message':c.message},c.email); S.invJoined=c; render(); const t=$('#invcontact'); t&&t.scrollIntoView({block:'center'}); }
+  if(f.id==='capForm'){ const c={source:'capital',name:v('k_name'),restaurant:v('k_rest'),email:v('k_email'),use:v('k_use'),createdAt:Date.now()}; Store.set('leads',uid('k'),c);
+    emailForm(`Business Capital interest · ${c.restaurant}`,{'Form':'Business Capital · notify me','Name':c.name,'Restaurant':c.restaurant,'Email':c.email,'Would use funding for':c.use},c.email); S.capJoined=c; render(); const t=$('#capnotify'); t&&t.scrollIntoView({block:'center'}); }
   if(f.id==='applyForm'){ const app={name:v('a_name'),company:v('a_co'),email:v('a_email'),phone:v('a_phone'),area:v('a_area'),background:v('a_exp'),reach:v('a_reach'),note:v('a_note'),status:'pending',createdAt:Date.now()};
-    Store.set('applications',uid('p'),app); S.applied=app; render(); window.scrollTo({top:0}); }
+    Store.set('applications',uid('p'),app);
+    emailForm(`Reseller application · ${app.name}${app.company?' · '+app.company:''}`,{'Form':'Reseller application','Name':app.name,'Company':app.company,'Email':app.email,'Phone':app.phone,'Area':app.area,'Background':app.background,'Restaurants they can reach':app.reach,'Note':app.note},app.email);
+    S.applied=app; render(); window.scrollTo({top:0}); }
   if(f.id==='leadForm'){ Store.set('leads',uid('l'),{source:'partner',partner:partnerCode(),restaurant:v('l_rest'),city:v('l_city'),contact:v('l_contact'),phone:v('l_phone'),handhelds:+v('l_hh')||null,createdAt:Date.now()});
+    emailForm(`Partner lead · ${v('l_rest')} · ${partnerCode()}`,{'Form':'Partner portal · register a lead','Partner code':partnerCode(),'Restaurant':v('l_rest'),'City':v('l_city'),'Contact':v('l_contact'),'Phone':v('l_phone'),'Handhelds':v('l_hh')});
     toast(`${v('l_rest')} registered to ${partnerCode()}`); go('partner/merchants'); }
   if(f.id==='addItemForm'){ const p=parseFloat(v('ai_price').replace(/[^0-9.]/g,'')); if(!Number.isFinite(p)){ toast('Enter a price like 12.50'); return; }
     const items=menuDoc().items.map(x=>({...x})); items.push({id:uid('m'),cat:v('ai_cat').trim()||'Menu',name:v('ai_name').trim(),price:r2(p),sides:0,avail:true}); saveMenu(items); modal=null; toast(`Added ${v('ai_name')}`); render(); }
@@ -1557,10 +1583,11 @@ document.addEventListener('submit',e=>{
     if(tin>Date.now()){ $('#pu_err').textContent='Clock-in can’t be in the future.'; return; }
     const p=modal.id?punchesAll().find(x=>x.id===modal.id):null; const id=p?p.id:uid('t');
     Store.set('punches',id,{...(p||{empId:modal.empId,source:'manager'}),in:tin,out:tout,edited:true,editedAt:Date.now()}); modal=null; toast('Punch saved'); render(); }
-  if(f.id==='reqForm'){ Store.set('requests',uid('r'),{merchant:'caribana',kind:modal.kind,qty:modal.kind==='station'?1:Math.max(1,+v('rq_qty')||1),note:v('rq_note'),createdAt:Date.now()}); modal=null; toast('Request sent. We’ll confirm by email.'); render(); }
+  if(f.id==='reqForm'){ Store.set('requests',uid('r'),{merchant:'caribana',kind:modal.kind,qty:modal.kind==='station'?1:Math.max(1,+v('rq_qty')||1),note:v('rq_note'),createdAt:Date.now()});
+    emailForm(`Device request · ${MERCHANT.name}`,{'Form':'Merchant portal · device request','Merchant':MERCHANT.name,'Request':modal.kind==='station'?'Cash Station quote':`${Math.max(1,+v('rq_qty')||1)} more handheld(s)`,'Note':v('rq_note')}); modal=null; toast('Request sent. We’ll confirm by email.'); render(); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&modal){ modal=null; renderModal(); } });
-window.addEventListener('hashchange',()=>{ render(); window.scrollTo({top:0}); });
+window.addEventListener('hashchange',()=>{ window.scrollTo({top:0}); render(); });
 
 /* ---- hero: the spoken order prints line by line (skipped with reduced motion) ---- */
 // Types the English order, then the Spanish one under it, prints the kitchen ticket, holds, and repeats.
