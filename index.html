@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>ELLA POS</title>
+<link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -141,6 +141,22 @@ section.band{padding:64px 0;border-top:1px solid var(--line)}
 @media (max-width:1060px){ .capuses{grid-template-columns:1fr 1fr} }
 @media (max-width:560px){ .capuses{grid-template-columns:1fr} }
 details.faq{border-bottom:1px solid var(--line);padding:16px 0}
+.invstats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.invstats .card{display:flex;flex-direction:column;gap:6px}
+.invstats b{font-family:var(--display);font-size:36px;font-weight:800;letter-spacing:-.02em;color:var(--accent-deep,var(--ink))}
+.deckview{display:flex;flex-direction:column;gap:12px}
+.stage2{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#17191F;aspect-ratio:16/9}
+.stage2 img{display:block;width:100%;height:100%;object-fit:contain}
+.stage2 .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#17191F;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.stage2 .nav:disabled{opacity:.3;cursor:default}
+.stage2 .prev{left:14px}.stage2 .next{right:14px}
+.deckbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.thumbs button{flex:0 0 auto;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:none}
+.thumbs button.on{border-color:var(--accent)}
+.thumbs img{display:block;width:140px;height:auto}
+.form label.check,label.check{display:flex;flex-direction:row;gap:10px;align-items:center;font-weight:600;justify-content:flex-start}
+.form label.check input,label.check input{width:20px;height:20px;flex:0 0 auto;margin:0}
 details.faq summary{cursor:pointer;font-weight:700;font-size:18px}
 details.faq p{margin-top:10px}
 @media (max-width:820px){ .products{grid-template-columns:1fr} }
@@ -255,6 +271,43 @@ table.data input{padding:6px 8px;border-radius:8px;min-width:0}
 .signin{max-width:880px;margin:48px auto;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:720px){ .signin{grid-template-columns:1fr} }
 .acct{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+
+/* ---- cart & checkout ---- */
+.cartlink{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px}
+.cartlink .badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
+.shop{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+@media (max-width:900px){ .shop{grid-template-columns:1fr} }
+.cline{display:grid;grid-template-columns:72px 1fr auto auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.cline:first-of-type{border-top:0}
+.cline .thumb{width:72px;height:72px;border-radius:12px;background:var(--sunk);display:grid;place-items:center;overflow:hidden}
+.cline .thumb svg{width:100%;height:100%}
+@media (max-width:560px){ nav.top{gap:0} nav.top a{padding:8px 8px;font-size:14px} .cartlink{min-width:34px} }
+@media (max-width:430px){ nav.top a.hide-xs{display:none} header.site .ella-mark{width:96px;height:auto} }
+@media (max-width:370px){ nav.top a{padding:8px 6px;font-size:13px} header.site .btn.sm{padding:8px 10px} }
+@media (max-width:560px){ .cline{grid-template-columns:56px 1fr;row-gap:10px} .cline .thumb{width:56px;height:56px} .cline .qty{grid-column:2;justify-self:start} .cline .amt{grid-column:2;text-align:left} }
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.qty button{width:38px;height:38px;border:0;background:transparent;color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.qty button:hover{background:var(--sunk)}
+.qty span{min-width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;min-width:84px}
+.summary{position:sticky;top:90px;display:grid;gap:12px}
+.summary .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+.summary .tot b{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.paychoice{display:grid;gap:10px}
+.paychoice label{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:var(--surface);font-weight:400}
+.paychoice label:has(input:checked){border-color:var(--wave);box-shadow:inset 0 0 0 1px var(--wave);background:color-mix(in srgb,var(--wave-soft) 45%,var(--surface))}
+.paychoice input{width:20px;height:20px;margin:2px 0 0}
+.paychoice b{display:block;font-size:16px}
+.empty{text-align:center;padding:48px 20px}
+.steps-mini{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--muted)}
+.steps-mini span.on{color:var(--ink)}
+.tile .up{color:var(--ok);font-weight:700} .tile .down{color:var(--bad);font-weight:700}
+a.tile.link{text-decoration:none;color:inherit;cursor:pointer;transition:border-color .15s}
+a.tile.link:hover{border-color:var(--ink)}
+.seg.wrapseg{flex-wrap:wrap}
+label.f.inline{flex-direction:row;align-items:center;gap:8px;font-size:13px}
+label.f.inline input{width:auto;padding:8px 10px}
+.cols>*{min-width:0}
 </style>
 </head>
 <body>
@@ -265,13 +318,19 @@ table.data input{padding:6px 8px;border-radius:8px;min-width:0}
 
 <script>
 /* =========================== CONFIG (edit these) =========================== */
-const LEASE_PER_HANDHELD = 39;          // $ per handheld per month (lease option)
+const SOFTWARE_PER_STATION = 20;        // $ per station per month for ELLA software (a station = any device running ELLA)
 const HANDHELD_PRICE = 399;             // $ one-time purchase price per handheld
 const GO_PRICE = 199;                   // ELLA Go one-time purchase price
-const GO_LEASE = 20;                    // ELLA Go lease, $ per month
-const CONTRACT_MONTHS = 12;             // lease term
+const CONTRACT_MONTHS = 12;             // software agreement term, months
+// Equipment financing partner (e.g. Clicklease). Leave applyUrl empty until the partner approves ELLA as a seller;
+// checkout then promises to email the application link instead of linking to it.
+const FINANCE = { partner: '', applyUrl: '' };
+// What can go in the cart. The Cash Station stays quote-only until its price is set.
+const SHOP = [
+  { key:'handheld', name:'ELLA Handheld', note:'Sunmi V3 PLUS · voice ordering · 80mm printer', price: HANDHELD_PRICE },
+  { key:'go',       name:'ELLA Go',       note:'Payments-only handheld · 58mm printer',          price: GO_PRICE } ];
 const RATE = { pct: 2.75, fixed: 0.15 };// PLACEHOLDER card processing rate charged to merchants — set the real rate before launch
-const PARTNER_SHARE = 0.50;             // reseller share of per-transaction fees (leases excluded)
+const PARTNER_SHARE = 0.50;             // reseller share of per-transaction fees (hardware and software excluded)
 const TAX = 0.1225;                     // demo merchant tax (Skokie: 10.25% + 2%)
 const MENU_SEED = [{"id":"beef-patty","cat":"Appetizers","name":"Beef Patty","price":6,"sides":0,"avail":true},{"id":"panades-4","cat":"Appetizers","name":"Panades (4)","price":6,"sides":0,"avail":true},{"id":"jerk-chicken-nachos","cat":"Appetizers","name":"Jerk Chicken Nachos","price":12,"sides":0,"avail":true},{"id":"steak-nachos","cat":"Appetizers","name":"Steak Nachos","price":14,"sides":0,"avail":true},{"id":"mozzarella-sticks","cat":"Appetizers","name":"Mozzarella Sticks","price":8,"sides":0,"avail":true},{"id":"hush-puppies","cat":"Appetizers","name":"Hush Puppies","price":6,"sides":0,"avail":true},{"id":"chicken-empanadas-4","cat":"Appetizers","name":"Chicken Empanadas (4)","price":12,"sides":0,"avail":true},{"id":"coconut-shrimp-6","cat":"Appetizers","name":"Coconut Shrimp (6)","price":12,"sides":0,"avail":true},{"id":"jerk-wings","cat":"Wings","name":"Jerk Wings","price":16,"sides":0,"avail":true},{"id":"caribana-wings","cat":"Wings","name":"Caribana Wings","price":16,"sides":0,"avail":true},{"id":"buffalo-wings","cat":"Wings","name":"Buffalo Wings","price":16,"sides":0,"avail":true},{"id":"lemon-pepper-wings","cat":"Wings","name":"Lemon Pepper Wings","price":16,"sides":0,"avail":true},{"id":"garlic-parmesan-wings","cat":"Wings","name":"Garlic Parmesan Wings","price":16,"sides":0,"avail":true},{"id":"plain-wings","cat":"Wings","name":"Plain Wings","price":14,"sides":0,"avail":true},{"id":"oxtail-bowl","cat":"Bowls","name":"Oxtail Bowl","price":24,"sides":0,"avail":true},{"id":"steak-bowl","cat":"Bowls","name":"Steak Bowl","price":18,"sides":0,"avail":true},{"id":"jerk-chicken-bowl","cat":"Bowls","name":"Jerk Chicken Bowl","price":14,"sides":0,"avail":true},{"id":"curry-goat-bowl","cat":"Bowls","name":"Curry Goat Bowl","price":20,"sides":0,"avail":true},{"id":"curry-chicken-bowl","cat":"Bowls","name":"Curry Chicken Bowl","price":14,"sides":0,"avail":true},{"id":"catfish-bowl","cat":"Bowls","name":"Catfish Bowl","price":16,"sides":0,"avail":true},{"id":"cajun-creole-bowl","cat":"Bowls","name":"Cajun Creole Bowl","price":15,"sides":0,"avail":true},{"id":"veggie-bowl","cat":"Bowls","name":"Veggie Bowl","price":12,"sides":0,"avail":true},{"id":"jerk-chicken-tacos-3","cat":"Tacos","name":"Jerk Chicken Tacos (3)","price":12,"sides":0,"avail":true},{"id":"steak-tacos-3","cat":"Tacos","name":"Steak Tacos (3)","price":15,"sides":0,"avail":true},{"id":"salmon-tacos-3","cat":"Tacos","name":"Salmon Tacos (3)","price":14,"sides":0,"avail":true},{"id":"jerk-pork-tacos-3","cat":"Tacos","name":"Jerk Pork Tacos (3)","price":14,"sides":0,"avail":true},{"id":"veggie-tacos-3","cat":"Tacos","name":"Veggie Tacos (3)","price":14,"sides":0,"avail":true},{"id":"rasta-burger","cat":"Sandwiches","name":"Rasta Burger","price":15,"sides":1,"avail":true},{"id":"catfish-sandwich","cat":"Sandwiches","name":"Catfish Sandwich","price":14,"sides":1,"avail":true},{"id":"jerk-chicken-sandwich","cat":"Sandwiches","name":"Jerk Chicken Sandwich","price":14,"sides":1,"avail":true},{"id":"salmon-sliders","cat":"Sandwiches","name":"Salmon Sliders","price":16,"sides":0,"avail":true},{"id":"jerk-chicken-dinner","cat":"Entrees","name":"Jerk Chicken Dinner","price":24,"sides":2,"avail":true},{"id":"oxtail-dinner-plate","cat":"Entrees","name":"Oxtail Dinner Plate","price":39,"sides":2,"avail":true},{"id":"curry-goat-dinner","cat":"Entrees","name":"Curry Goat Dinner","price":26,"sides":2,"avail":true},{"id":"seared-salmon","cat":"Entrees","name":"Seared Salmon","price":23,"sides":2,"avail":true},{"id":"red-snapper-whole-fried","cat":"Entrees","name":"Red Snapper (whole fried)","price":28,"sides":0,"avail":true},{"id":"rasta-pasta","cat":"Entrees","name":"Rasta Pasta","price":16,"sides":0,"avail":true},{"id":"griot-fried-pork","cat":"Entrees","name":"Griot (Fried Pork)","price":18,"sides":2,"avail":true},{"id":"curry-chicken-dinner","cat":"Entrees","name":"Curry Chicken Dinner","price":24,"sides":2,"avail":true},{"id":"chicken-shrimp-etouffee","cat":"Entrees","name":"Chicken & Shrimp Etouffee","price":24,"sides":0,"avail":true},{"id":"add-chicken","cat":"Pasta add-ons","name":"Add Chicken","price":6,"sides":0,"avail":true},{"id":"add-shrimp","cat":"Pasta add-ons","name":"Add Shrimp","price":8,"sides":0,"avail":true},{"id":"add-salmon","cat":"Pasta add-ons","name":"Add Salmon","price":10,"sides":0,"avail":true},{"id":"add-steak","cat":"Pasta add-ons","name":"Add Steak","price":10,"sides":0,"avail":true},{"id":"add-oxtail","cat":"Pasta add-ons","name":"Add Oxtail","price":12,"sides":0,"avail":true},{"id":"chicken-tortilla-soup","cat":"Soup & Salad","name":"Chicken Tortilla Soup","price":8,"sides":0,"avail":true},{"id":"lobster-chowder","cat":"Soup & Salad","name":"Lobster Chowder","price":10,"sides":0,"avail":true},{"id":"house-salad","cat":"Soup & Salad","name":"House Salad","price":6,"sides":0,"avail":true},{"id":"jerk-chicken-salad","cat":"Soup & Salad","name":"Jerk Chicken Salad","price":15,"sides":0,"avail":true},{"id":"ginger-salmon-salad","cat":"Soup & Salad","name":"Ginger Salmon Salad","price":18,"sides":0,"avail":true},{"id":"baja-shrimp-salad","cat":"Soup & Salad","name":"Baja Shrimp Salad","price":17,"sides":0,"avail":true},{"id":"red-beans-rice","cat":"Sides","name":"Red Beans & Rice","price":6,"sides":0,"avail":true},{"id":"cabbage","cat":"Sides","name":"Cabbage","price":6,"sides":0,"avail":true},{"id":"corn-bread","cat":"Sides","name":"Corn Bread","price":6,"sides":0,"avail":true},{"id":"mac-cheese","cat":"Sides","name":"Mac & Cheese","price":6,"sides":0,"avail":true},{"id":"yams","cat":"Sides","name":"Yams","price":6,"sides":0,"avail":true},{"id":"sweet-plantains","cat":"Sides","name":"Sweet Plantains","price":6,"sides":0,"avail":true},{"id":"collard-greens","cat":"Sides","name":"Collard Greens","price":6,"sides":0,"avail":true},{"id":"fried-corn","cat":"Sides","name":"Fried Corn","price":6,"sides":0,"avail":true},{"id":"roasted-potatoes","cat":"Sides","name":"Roasted Potatoes","price":6,"sides":0,"avail":true},{"id":"french-fries","cat":"Sides","name":"French Fries","price":6,"sides":0,"avail":true},{"id":"kids-chicken-tenders-w-fries","cat":"Kids","name":"Kids Chicken Tenders w/ Fries","price":8,"sides":0,"avail":true},{"id":"kids-seared-salmon","cat":"Kids","name":"Kids Seared Salmon","price":8,"sides":1,"avail":true},{"id":"kids-grilled-shrimp","cat":"Kids","name":"Kids Grilled Shrimp","price":8,"sides":1,"avail":true},{"id":"two-meats-two-sides","cat":"Sunday Brunch","name":"Two Meats, Two Sides","price":30,"sides":2,"avail":true},{"id":"oxtail-grits","cat":"Sunday Brunch","name":"Oxtail & Grits","price":22,"sides":0,"avail":true},{"id":"bacon-eggs-potatoes","cat":"Sunday Brunch","name":"Bacon, Eggs & Potatoes","price":15,"sides":0,"avail":true},{"id":"chicken-waffle","cat":"Sunday Brunch","name":"Chicken & Waffle","price":15,"sides":0,"avail":true},{"id":"shrimp-grits","cat":"Sunday Brunch","name":"Shrimp & Grits","price":15,"sides":0,"avail":true},{"id":"catfish-grits","cat":"Sunday Brunch","name":"Catfish & Grits","price":15,"sides":0,"avail":true},{"id":"rum-cake","cat":"Desserts","name":"Rum Cake","price":8,"sides":0,"avail":true},{"id":"coconut-bread-pudding","cat":"Desserts","name":"Coconut Bread Pudding","price":8,"sides":0,"avail":true},{"id":"pepsi","cat":"Soft Drinks","name":"Pepsi","price":4,"sides":0,"avail":true},{"id":"diet-pepsi","cat":"Soft Drinks","name":"Diet Pepsi","price":4,"sides":0,"avail":true},{"id":"starry","cat":"Soft Drinks","name":"Starry","price":4,"sides":0,"avail":true},{"id":"lemonade","cat":"Soft Drinks","name":"Lemonade","price":4,"sides":0,"avail":true},{"id":"ginger-ale","cat":"Soft Drinks","name":"Ginger Ale","price":4,"sides":0,"avail":true},{"id":"ginger-beer","cat":"Soft Drinks","name":"Ginger Beer","price":4,"sides":0,"avail":true},{"id":"ting","cat":"Soft Drinks","name":"Ting","price":4,"sides":0,"avail":true},{"id":"passion-fruit","cat":"Soft Drinks","name":"Passion Fruit","price":4,"sides":0,"avail":true},{"id":"water","cat":"Soft Drinks","name":"Water","price":0,"sides":0,"avail":true},{"id":"rum-punch","cat":"Cocktails","name":"Rum Punch","price":12,"sides":0,"avail":true},{"id":"cucumber-sunrise","cat":"Cocktails","name":"Cucumber Sunrise","price":12,"sides":0,"avail":true},{"id":"island-storm","cat":"Cocktails","name":"Island Storm","price":12,"sides":0,"avail":true},{"id":"blue-cosmo","cat":"Cocktails","name":"Blue Cosmo","price":12,"sides":0,"avail":true},{"id":"cucumber-refresher","cat":"Cocktails","name":"Cucumber Refresher","price":12,"sides":0,"avail":true},{"id":"pineapple-mint-mojito","cat":"Cocktails","name":"Pineapple Mint Mojito","price":12,"sides":0,"avail":true},{"id":"jungle-juice","cat":"Cocktails","name":"Jungle Juice","price":12,"sides":0,"avail":true},{"id":"french-kiss","cat":"Cocktails","name":"French Kiss","price":12,"sides":0,"avail":true},{"id":"french-connection","cat":"Cocktails","name":"French Connection","price":12,"sides":0,"avail":true},{"id":"lemon-drop","cat":"Cocktails","name":"Lemon Drop","price":12,"sides":0,"avail":true},{"id":"tequila-sunrise","cat":"Cocktails","name":"Tequila Sunrise","price":12,"sides":0,"avail":true},{"id":"ooh-la-la-martini","cat":"Cocktails","name":"Ooh La La Martini","price":12,"sides":0,"avail":true},{"id":"red-stripe","cat":"Beer","name":"Red Stripe","price":6,"sides":0,"avail":true},{"id":"heineken","cat":"Beer","name":"Heineken","price":6,"sides":0,"avail":true},{"id":"heineken-zero","cat":"Beer","name":"Heineken Zero","price":6,"sides":0,"avail":true},{"id":"peroni","cat":"Beer","name":"Peroni","price":6,"sides":0,"avail":true},{"id":"blue-moon","cat":"Beer","name":"Blue Moon","price":6,"sides":0,"avail":true},{"id":"modelo","cat":"Beer","name":"Modelo","price":6,"sides":0,"avail":true},{"id":"corona","cat":"Beer","name":"Corona","price":6,"sides":0,"avail":true},{"id":"white-claw","cat":"Beer","name":"White Claw","price":6,"sides":0,"avail":true},{"id":"sun-cruiser","cat":"Beer","name":"Sun Cruiser","price":6,"sides":0,"avail":true},{"id":"anti-hero","cat":"Beer","name":"Anti Hero","price":6,"sides":0,"avail":true},{"id":"coors-light","cat":"Beer","name":"Coors Light","price":6,"sides":0,"avail":true},{"id":"miller-lite","cat":"Beer","name":"Miller Lite","price":6,"sides":0,"avail":true},{"id":"cabernet","cat":"Wine","name":"Cabernet","price":8,"sides":0,"avail":true},{"id":"merlot","cat":"Wine","name":"Merlot","price":8,"sides":0,"avail":true},{"id":"sangria","cat":"Wine","name":"Sangria","price":8,"sides":0,"avail":true},{"id":"chardonnay","cat":"Wine","name":"Chardonnay","price":8,"sides":0,"avail":true},{"id":"pinot-grigio","cat":"Wine","name":"Pinot Grigio","price":8,"sides":0,"avail":true},{"id":"caribana-white","cat":"Wine","name":"Caribana White","price":8,"sides":0,"avail":true}];
 
@@ -291,7 +350,7 @@ const fee=(amount)=>r2(amount*RATE.pct/100+RATE.fixed);
 const rateText=()=>`${RATE.pct}% + ${Math.round(RATE.fixed*100)}¢`;
 
 /* =========================== STORE (shared db, or this browser) =========================== */
-const COLS=['menus','applications','leads','requests','employees','punches'];
+const COLS=['menus','applications','leads','requests','employees','punches','orders'];
 const Store={mode:'local',db:null,data:{},ls:{},
   init(){ this.data=lsGet('ella-site-v1',{}); COLS.forEach(c=>this.data[c]=this.data[c]||{}); this.connect(); },
   async connect(){
@@ -316,6 +375,12 @@ const Store={mode:'local',db:null,data:{},ls:{},
 /* =========================== STATE & ROUTING =========================== */
 const S={session:lsGet('ella-session',null), txRange:'30', txMethod:'all', txQ:'', txShow:60, mQ:'', mCat:'all', mShow:'all', calcM:10, calcV:60000};
 let SAMPLE=null, modal=null;
+/* ---- cart (kept in this browser) ---- */
+let CART=lsGet('ella-cart',{});
+const cartLines=()=>SHOP.map(it=>({...it,qty:Math.max(0,Math.min(50,CART[it.key]|0))})).filter(l=>l.qty>0);
+const cartCount=()=>cartLines().reduce((t,l)=>t+l.qty,0);
+const cartTotal=()=>cartLines().reduce((t,l)=>t+l.qty*l.price,0);
+function setCart(key,qty){ CART={...CART,[key]:Math.max(0,Math.min(50,qty|0))}; if(!CART[key]) delete CART[key]; lsSet('ella-cart',CART); }
 function go(h){ location.hash=h; }
 function route(){ return (location.hash||'#home').slice(1).split('/'); }
 
@@ -334,7 +399,8 @@ function transactions(){
   if(TX) return TX;
   const R=rng(2026), out=[]; const today=new Date(); today.setHours(0,0,0,0); let n=10400;
   const menu=MENU_SEED.filter(m=>m.price>0);
-  for(let d=29; d>=0; d--){
+  const span=Math.round((today-new Date(today.getFullYear(),0,1))/864e5); // sample history starts Jan 1 of this year
+  for(let d=span; d>=0; d--){
     const day=new Date(today); day.setDate(today.getDate()-d); const dow=day.getDay();
     const count=Math.round((dow===5||dow===6?62:dow===0?50:34)*(0.85+R()*0.3));
     for(let i=0;i<count;i++){
@@ -373,27 +439,32 @@ function menuDoc(){ const d=Store.get('menus','caribana'); return d&&Array.isArr
 function saveMenu(items){ Store.set('menus','caribana',{items,updatedAt:Date.now()}); }
 
 /* =========================== HEADER =========================== */
-/* ELLA logo (direction C): [amber E on a dark rounded square] + two level-bar L's + A. c = {sq, e, l, a} colors (CSS values allowed). */
+/* ELLA logo (direction D, Listening e). c = {circle, e, wave, w, dot, t, mono} colors (CSS values allowed). */
 function ellaMark(h,c){
-  const w=Math.round(h*426/148), f=v=>`style="fill:${v}"`;
-  const e=`<rect x="24" y="22" width="11" height="56" rx="5.5" ${f(c.e)}/><rect x="24" y="22" width="52" height="11" rx="5.5" ${f(c.e)}/><rect x="24" y="44.5" width="32" height="11" rx="5.5" ${f(c.e)}/><rect x="61" y="46" width="5" height="8" rx="2.5" ${f(c.e)}/><rect x="70" y="47.5" width="4" height="5" rx="2" ${f(c.e)} opacity="0.7"/><rect x="24" y="67" width="46" height="11" rx="5.5" ${f(c.e)}/>`;
-  return `<svg class="ella-mark" width="${w}" height="${h}" viewBox="0 26 426 148" aria-hidden="true" focusable="false">
-    <svg x="4" y="54" width="116" height="116" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" ${f(c.sq)}/>${e}</svg>
-    <rect x="132" y="54" width="28" height="116" rx="7" ${f(c.l)}/><rect x="132" y="142" width="62" height="28" rx="7" ${f(c.l)}/>
-    <rect x="214" y="30" width="28" height="140" rx="7" ${f(c.l)}/><rect x="214" y="142" width="62" height="28" rx="7" ${f(c.l)}/>
-    <text x="292" y="170" font-family="Bricolage Grotesque, Avenir Next, system-ui, sans-serif" font-weight="800" font-size="160" textLength="128" lengthAdjust="spacingAndGlyphs" ${f(c.a)}>A</text></svg>`;
+  // Direction D "Listening e": a lowercase e in a circle with sound waves, the word ella., and Voice Point Of Sale underneath.
+  const W=308, w=Math.round(h*W/100), f=v=>`style="fill:${v}"`, s=v=>`style="stroke:${v}"`;
+  const op=c.mono?'1':'0.6';
+  return `<svg class="ella-mark" width="${w}" height="${h}" viewBox="0 0 ${W} 100" role="img" aria-label="ella. Voice Point Of Sale" focusable="false">
+    <circle cx="50" cy="50" r="46" ${f(c.circle)}/>
+    <text x="50" y="69" text-anchor="middle" font-family="'Bricolage Grotesque','Avenir Next',system-ui,sans-serif" font-weight="800" font-size="62" ${f(c.e)}>e</text>
+    <path d="M103 34 A22 22 0 0 1 103 66" fill="none" stroke-width="7" stroke-linecap="round" ${s(c.wave)}/>
+    <path d="M114 24 A36 36 0 0 1 114 76" fill="none" stroke-width="7" stroke-linecap="round" opacity="${op}" ${s(c.wave)}/>
+    <text x="140" y="64" font-family="'Bricolage Grotesque','Avenir Next',system-ui,sans-serif" font-weight="800" font-size="84" letter-spacing="-1.5" textLength="162" lengthAdjust="spacingAndGlyphs" ${f(c.w)}>ella<tspan ${f(c.dot)}>.</tspan></text>
+    <text x="143" y="92" font-family="Figtree,'DM Sans',Inter,system-ui,sans-serif" font-weight="600" font-size="16.5" textLength="158" lengthAdjust="spacing" ${f(c.t)}>Voice Point Of Sale</text></svg>`;
 }
 const BOOK_URL='https://claude.ai/artifact/B2YafKmgfZhazgkFkZLwFX#book';
 const BOOK_URL_ES=BOOK_URL.replace('#book','#reservar');
 const bookButtonHTML=es=>`<a href="${es?BOOK_URL_ES:BOOK_URL}" target="_blank" rel="noopener" style="display:inline-block;background:#C8532B;color:#fff;font:700 16px system-ui,sans-serif;padding:14px 24px;border-radius:12px;text-decoration:none">${es?'Reserve una mesa':'Reserve a table'}</a>`;
-const SITE_MARK={sq:'var(--marksq)',e:'var(--accent)',l:'var(--accent)',a:'var(--ink)'};
-function logo(){ return `<a class="logo" href="#home" aria-label="ELLA POS home">${ellaMark(30,SITE_MARK)}<small>POS</small></a>`; }
+const SITE_MARK={circle:'#1F6B66',e:'#F7F6F2',wave:'var(--accent)',w:'var(--ink)',dot:'var(--accent)',t:'var(--muted)'};
+function logo(){ return `<a class="logo" href="#home" aria-label="ELLA POS home">${ellaMark(44,SITE_MARK)}</a>`; }
+const ICONS_CART=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.6l2.4 11.6a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21 7H6"/></svg>`;
 function renderHeader(){
   const [r]=route(); const inPortal=r==='merchant'||r==='partner';
   const s=S.session;
   $('#hdr').innerHTML = logo() + (inPortal
     ? `<nav class="top"><span class="pill wave">${r==='merchant'?'Merchant portal':'Partner portal'}</span><a href="#home" class="hide-sm">Website</a><a href="#" data-act="signout">Sign out</a></nav>`
-    : `<nav class="top"><a href="#home" class="${r==='home'?'on':''} hide-sm">Overview</a><a href="#products" class="${r==='products'?'on':''}">Products</a><a href="#pricing" class="${r==='pricing'?'on':''}">Pricing</a><a href="#capital" class="${r==='capital'?'on':''} hide-sm">Capital</a><a href="#partners" class="${r==='partners'?'on':''}">Partners</a>
+    : `<nav class="top"><a href="#home" class="${r==='home'?'on':''} hide-sm">Overview</a><a href="#products" class="${r==='products'?'on':''}">Products</a><a href="#pricing" class="${r==='pricing'?'on':''}">Pricing</a><a href="#capital" class="${r==='capital'?'on':''} hide-sm">Capital</a><a href="#investors" class="${r==='investors'?'on':''} hide-sm">Investors</a><a href="#partners" class="${r==='partners'?'on':''} hide-xs">Partners</a>
+       <a href="#cart" class="cartlink ${r==='cart'||r==='checkout'?'on':''}" aria-label="Cart, ${cartCount()} item${cartCount()===1?'':'s'}">${ICONS_CART}${cartCount()?`<span class="badge num">${cartCount()}</span>`:''}</a>
        ${s?`<a class="btn sm dark" href="#${s.role}">My portal</a>`:`<a class="btn sm dark" href="#signin">Sign in</a>`}</nav>`);
 }
 
@@ -412,9 +483,9 @@ function pageHome(){
     <div>
       <div class="eyebrow">Voice-first point of sale</div>
       <h1 style="margin-top:12px">Ella listens.<br>Your servers <em>serve.</em></h1>
-      <p class="lead">A handheld that hears the order as your guest speaks, in English or Spanish, lets the server confirm it at the table, sends it to the kitchen and takes the payment. Built on Sunmi hardware. Buy it or lease it.</p>
-      <div class="ctas"><a class="btn primary" href="#pricing">Get ELLA for my restaurant</a><a class="btn" href="#partners">Become a reseller</a></div>
-      <div class="facts"><div><b>$${HANDHELD_PRICE}</b>to buy a handheld</div><div><b>$${LEASE_PER_HANDHELD}/mo</b>or lease each one</div><div><b>EN + ES</b>voice ordering</div></div>
+      <p class="lead">A handheld that hears the order as your guest speaks, in English or Spanish, lets the server confirm it at the table, sends it to the kitchen and takes the payment. Built on Sunmi hardware. Buy the device once, then $${SOFTWARE_PER_STATION} a month per station for the software.</p>
+      <div class="ctas"><a class="btn primary" href="#products">Shop devices</a><a class="btn" href="#pricing/contact">Request a demo</a><a class="btn" href="#partners">Become a reseller</a></div>
+      <div class="facts"><div><b>$${HANDHELD_PRICE}</b>per handheld</div><div><b>$${SOFTWARE_PER_STATION}/mo</b>software per station</div><div><b>EN + ES</b>voice ordering</div></div>
     </div>
     <div class="stage" aria-label="Example: a guest's spoken order turning into a kitchen ticket">
       <div class="bar"><span class="live"><i></i>Listening</span><span id="heroLang">Table 12 · Seat 3 · English, then Español</span></div>
@@ -450,7 +521,7 @@ function pageHome(){
     <div class="steps">
       <div class="step"><span class="n">STEP 1</span><h3>Send your menu</h3><p class="muted">Upload a PDF or a photo. ELLA reads the items and prices, and you check them in the portal.</p></div>
       <div class="step"><span class="n">STEP 2</span><h3>Draw your floor</h3><p class="muted">Set up your areas and tables, and choose which printer gets food and which gets drinks.</p></div>
-      <div class="step"><span class="n">STEP 3</span><h3>Start taking orders</h3><p class="muted">Handhelds arrive ready to go. Buy each one for $${HANDHELD_PRICE}, or lease it for $${LEASE_PER_HANDHELD} a month on a ${CONTRACT_MONTHS}-month agreement.</p></div>
+      <div class="step"><span class="n">STEP 3</span><h3>Start taking orders</h3><p class="muted">Handhelds arrive ready to go. Each one is $${HANDHELD_PRICE}, paid in full or financed at checkout, plus $${SOFTWARE_PER_STATION} a month for the software.</p></div>
     </div>
   </div></section>
 
@@ -469,9 +540,9 @@ function deviceArt(kind){
 function productCard(kind){
   if(kind==='handheld') return `<div class="product"><div class="art">${deviceArt('handheld')}</div>
     <div><span class="pill wave">ELLA Handheld</span><h3 style="margin-top:10px;font-size:24px">Take the order, the payment and the receipt at the table</h3></div>
-    <div class="price"><b>$${HANDHELD_PRICE}</b><span class="muted">one time · or lease for $${LEASE_PER_HANDHELD}/month per handheld (${CONTRACT_MONTHS}-month agreement)</span></div>
+    <div class="price"><b>$${HANDHELD_PRICE}</b><span class="muted">per handheld · plus $${SOFTWARE_PER_STATION}/month software</span></div>
     <ul><li>Sunmi Android handheld with built-in receipt printer</li><li>Voice ordering in English and Spanish, with noise-reducing microphones</li><li>Tap, chip and swipe payments at the table</li><li>Split checks, auto-gratuity, food/alcohol receipts</li></ul>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#products">See all products</a><a class="btn" href="#pricing">See pricing</a></div></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="addcart" data-key="handheld">Add to cart</button><a class="btn" href="#products">See all products</a></div></div>`;
   return `<div class="product"><div class="art">${deviceArt('station')}</div>
     <div><span class="pill">ELLA Cash Station</span><h3 style="margin-top:10px;font-size:24px">A countertop register for the host stand, bar and takeout</h3></div>
     <div class="price"><b style="font-size:28px">Pricing on request</b></div>
@@ -479,28 +550,31 @@ function productCard(kind){
     <a class="btn" href="#pricing/contact">Request a quote</a></div>`;
 }
 function footer(){ return `<footer class="site"><div class="wrap"><div>${logo()}<p style="margin-top:10px;max-width:30em">Voice-first point of sale for full-service restaurants. Built and first used at Caribana Island Bar &amp; Grill in Skokie, Illinois.</p></div>
-  <div style="display:flex;gap:28px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Product</b><a href="#home">Overview</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="#capital">Business Capital</a><a href="#pricing/contact">Request a demo</a></div>
+  <div style="display:flex;gap:28px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Product</b><a href="#home">Overview</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="#capital">Business Capital</a><a href="#investors">Investors</a><a href="#pricing/contact">Request a demo</a></div>
   <div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Partners</b><a href="#partners">Reseller program</a><a href="#partners/apply">Apply</a><a href="#signin">Partner sign in</a></div></div></div></footer>`; }
 
 function pagePricing(sub){
   return `<section class="hero" style="padding-bottom:24px"><div class="wrap">
-    <div class="eyebrow">Pricing</div><h1 style="margin-top:12px;font-size:clamp(36px,5vw,60px)">Buy or lease. Your choice.</h1>
-    <p class="lead">Buy each handheld outright for a one-time $${HANDHELD_PRICE}, or lease it for $${LEASE_PER_HANDHELD} a month. Software is included either way, and card payments have a per-transaction fee.</p></div></section>
+    <div class="eyebrow">Pricing</div><h1 style="margin-top:12px;font-size:clamp(36px,5vw,60px)">Own your devices. $${SOFTWARE_PER_STATION} a month for the software.</h1>
+    <p class="lead">Buy each device once, paid in full or financed at checkout. Then every station running ELLA is $${SOFTWARE_PER_STATION} a month, and card payments have a per-transaction fee.</p>
+    <div class="ctas"><a class="btn primary" href="#products">Shop devices</a>${cartCount()?`<a class="btn" href="#cart">View cart (${cartCount()})</a>`:''}</div></div></section>
   <section style="padding:0 0 56px"><div class="wrap" style="display:grid;gap:20px">
     <div style="overflow-x:auto"><table class="ptable">
       <tr><th>What</th><th>Price</th><th>Details</th></tr>
-      <tr><td><b>ELLA Handheld</b></td><td><b>$${HANDHELD_PRICE}</b><span class="muted"> one time</span><br><span class="muted">or </span><b>$${LEASE_PER_HANDHELD}</b><span class="muted"> / month lease</span></td><td class="muted">Sunmi handheld with ELLA installed. Buy it outright for $${HANDHELD_PRICE} per handheld, or lease it for $${LEASE_PER_HANDHELD} per handheld per month on a ${CONTRACT_MONTHS}-month agreement. Add handhelds any time from your portal.</td></tr>
+      <tr><td><b>ELLA Handheld</b></td><td><b>$${HANDHELD_PRICE}</b><span class="muted"> one time</span></td><td class="muted">Sunmi handheld with ELLA installed. Your restaurant owns it. Pay in full or finance it at checkout. Add handhelds any time from your portal. <a href="#" data-act="addcart" data-key="handheld">Add to cart</a></td></tr>
       <tr><td><b>ELLA Cash Station</b></td><td><b>Quote</b></td><td class="muted">Countertop Sunmi register for the host stand, bar or takeout counter. Ask us for pricing.</td></tr>
-      <tr><td><b>ELLA Go</b></td><td><b>$${GO_PRICE}</b><span class="muted"> one time</span><br><span class="muted">or </span><b>$${GO_LEASE}</b><span class="muted"> / month lease</span></td><td class="muted">Payments-only handheld with a receipt printer for shops, salons and food trucks. Buy it for $${GO_PRICE}, or lease it for $${GO_LEASE} a month on a ${CONTRACT_MONTHS}-month agreement. <a href="#products">See products</a>.</td></tr>
+      <tr><td><b>ELLA Go</b></td><td><b>$${GO_PRICE}</b><span class="muted"> one time</span></td><td class="muted">Payments-only handheld with a receipt printer for shops, salons and food trucks. Pay in full or finance it at checkout. <a href="#" data-act="addcart" data-key="go">Add to cart</a></td></tr>
+      <tr><td><b>ELLA software</b></td><td><b>$${SOFTWARE_PER_STATION}</b><span class="muted"> / month per station</span></td><td class="muted">A station is any device running ELLA: a handheld, a cash station or ELLA Go. Billing starts when the device is activated, on a ${CONTRACT_MONTHS}-month agreement. Includes every feature and update.</td></tr>
       <tr><td><b>Card payments</b></td><td><b>${rateText()}</b><span class="muted"> per transaction</span></td><td class="muted">Tap, chip and swipe. Cash payments have no fee. Deposits land in your bank account.</td></tr>
-      <tr><td><b>Software</b></td><td><b>Included</b></td><td class="muted">Voice ordering (English and Spanish), floor plan, kitchen and bar printing, split checks, online reservations, employees and time clock, merchant portal, menu updates.</td></tr>
+      <tr><td><b>What the software includes</b></td><td><b>Everything</b></td><td class="muted">Voice ordering (English and Spanish), floor plan, kitchen and bar printing, split checks, online reservations, employees and time clock, merchant portal, menu updates.</td></tr>
+      <tr><td><b>Financing</b></td><td><b>Monthly payments</b></td><td class="muted">Prefer not to pay for devices up front? Choose “Finance it” at checkout and apply with our equipment-financing partner. Decisions take minutes, subject to approval.</td></tr>
     </table></div>
     <p class="note">The card processing rate shown (${rateText()}) is a placeholder until ELLA's processing pricing is final.</p>
     <div class="cols">
       <div class="calc"><h3>What will ELLA cost me?</h3>
-        <label class="f">Handhelds <span class="h" id="qHH">4 handhelds</span><input type="range" min="1" max="20" value="4" id="calcHH"></label>
+        <label class="f">Stations (devices running ELLA) <span class="h" id="qHH">4 stations</span><input type="range" min="1" max="20" value="4" id="calcHH"></label>
         <label class="f">Monthly card sales <span class="h" id="qCS">$80,000</span><input type="range" min="10000" max="400000" step="5000" value="80000" id="calcCS"></label>
-        <div class="muted small">Estimated monthly cost if you lease</div><div class="out num" id="calcOut"></div><div class="muted small" id="calcBreak"></div></div>
+        <div class="muted small">Estimated monthly cost</div><div class="out num" id="calcOut"></div><div class="muted small" id="calcBreak"></div></div>
       ${contactForm(sub==='contact')}
     </div>
   </div></section>${footer()}`;
@@ -510,9 +584,9 @@ const PRODUCTS=[
   {key:'handheld',name:'ELLA Handheld',tag:'For restaurants',status:null,
    head:'Hears the order, prints the ticket, takes the payment.',
    blurb:'Our flagship device for servers. A dual-microphone array picks up the guest’s order in a noisy dining room, in English or Spanish, and the built-in printer hands over the receipt at the table.',
-   price:`<b>$${HANDHELD_PRICE}</b><span class="muted">one time · or lease for $${LEASE_PER_HANDHELD}/month per handheld (${CONTRACT_MONTHS}-month agreement)</span>`,
+   price:`<b>$${HANDHELD_PRICE}</b><span class="muted">one time · plus $${SOFTWARE_PER_STATION}/month software</span>`,
    specs:[['Voice ordering','English and Spanish, dual noise-reducing microphones'],['Printer','Built-in 80mm receipt and ticket printer'],['Payments','Tap to pay: contactless cards and phone wallets'],['Screen','6.75" HD+ touchscreen'],['Connectivity','Wi-Fi and 4G LTE'],['System','Android 14 (Sunmi V3 PLUS)']],
-   cta:'<a class="btn primary" href="#pricing/contact">Request a demo</a>'},
+   cta:'<button class="btn primary" data-act="addcart" data-key="handheld">Add to cart</button> <a class="btn" href="#pricing/contact">Request a demo</a>'},
   {key:'station',name:'ELLA Cash Station',tag:'For the counter, bar and host stand',status:null,
    head:'A full register with a cash drawer that opens itself.',
    blurb:'A countertop terminal for cash-heavy spots. It runs the same menu, floor plan and checks as your handhelds, and the cash drawer pops open automatically when a server takes cash, at the station or on a handheld.',
@@ -522,9 +596,9 @@ const PRODUCTS=[
   {key:'go',name:'ELLA Go',tag:'For shops, salons, food trucks and services',status:null,
    head:'Take payments and print receipts anywhere. No voice needed.',
    blurb:'A low-cost handheld for businesses that don’t take table orders. Ring up a sale, let the customer tap their card or phone, and print the receipt in one device.',
-   price:`<b>$${GO_PRICE}</b><span class="muted">one time · or lease for $${GO_LEASE}/month (${CONTRACT_MONTHS}-month agreement)</span>`,
+   price:`<b>$${GO_PRICE}</b><span class="muted">one time · plus $${SOFTWARE_PER_STATION}/month software</span>`,
    specs:[['Payments','Tap to pay: contactless cards and phone wallets'],['Printer','Built-in 58mm receipt printer'],['Screen','5.5" HD touchscreen'],['Connectivity','Wi-Fi, 4G LTE and Bluetooth'],['System','Android 14, Google certified'],['Voice ordering','Not included']],
-   cta:'<a class="btn" href="#pricing/contact">Get ELLA Go</a>'}
+   cta:'<button class="btn primary" data-act="addcart" data-key="go">Add to cart</button>'}
 ];
 function goArt(){ return `<svg viewBox="0 0 220 160" width="220" height="160" aria-hidden="true"><rect x="84" y="16" width="52" height="130" rx="10" fill="var(--ink)"/><rect x="89" y="40" width="42" height="70" rx="4" fill="var(--surface)"/><rect x="94" y="48" width="32" height="5" rx="2" fill="var(--accent)"/><rect x="94" y="58" width="24" height="4" rx="2" fill="var(--line)"/><rect x="94" y="66" width="28" height="4" rx="2" fill="var(--line)"/><rect x="94" y="92" width="32" height="12" rx="3" fill="var(--wave)"/><rect x="96" y="8" width="28" height="12" rx="2" fill="var(--ticket)" stroke="var(--line)"/><path d="M100 124 q10 -8 20 0" stroke="var(--surface)" stroke-width="3" fill="none"/></svg>`; }
 function pageProducts(){
@@ -532,7 +606,7 @@ function pageProducts(){
   const row=(label,f)=>`<tr><td><b>${label}</b></td>${PRODUCTS.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`;
   return `<section class="hero" style="padding-bottom:24px"><div class="wrap">
     <div class="eyebrow">Products</div><h1 style="margin-top:12px;font-size:clamp(36px,5vw,60px)">One app. The right device for every spot.</h1>
-    <p class="lead">Every ELLA device runs the same software, so your menu, prices, checks and reports stay in sync from the dining room to the counter. All devices are commercial-grade Android hardware with tap to pay built in.</p></div></section>
+    <p class="lead">Every ELLA device runs the same software, so your menu, prices, checks and reports stay in sync from the dining room to the counter. Your business owns the hardware: pay in full or finance it at checkout. Software is $${SOFTWARE_PER_STATION} a month per station.</p></div></section>
   <section style="padding:0 0 40px"><div class="wrap" style="display:grid;gap:24px">
     ${PRODUCTS.map(p=>`<article class="pdetail" id="p-${p.key}">
       <div class="art">${art(p.key)}</div>
@@ -554,7 +628,8 @@ function pageProducts(){
       ${row('Built-in printer',p=>p.key==='go'?'58mm':'80mm')}
       ${row('Tap to pay',p=>p.key==='station'?'With customer screen':'Yes')}
       ${row('Cash drawer',p=>p.key==='station'?'Yes':p.key==='handheld'?'Opens the station’s drawer':'No')}
-      ${row('Price',p=>p.key==='handheld'?`$${HANDHELD_PRICE} one time, or $${LEASE_PER_HANDHELD}/month lease`:p.key==='station'?'Quote':`$${GO_PRICE} one time, or $${GO_LEASE}/month lease`)}
+      ${row('Price',p=>p.key==='handheld'?`$${HANDHELD_PRICE} one time`:p.key==='station'?'Quote':`$${GO_PRICE} one time`)}
+      ${row('Software',()=>`$${SOFTWARE_PER_STATION}/month`)}
     </table></div>
   </div></section>
   <section style="padding:48px 0"><div class="wrap">
@@ -566,6 +641,100 @@ function pageProducts(){
     </div>
     <p class="muted small" style="margin-top:20px">Add-on pricing on request. Hardware specifications may change as models are updated.</p>
     <div class="ctas" style="margin-top:20px"><a class="btn primary" href="#pricing/contact">Request a demo</a><a class="btn" href="#pricing">See pricing</a></div>
+  </div></section>${footer()}`;
+}
+
+
+/* =========================== CART & CHECKOUT =========================== */
+const shopArt=k=>k==='go'?goArt():deviceArt('handheld');
+function orderSummary(editable){
+  const lines=cartLines(), n=cartCount();
+  return `<div class="card summary"><h3>Order summary</h3>
+    <div class="list">${lines.map(l=>`<div class="it"><span>${l.qty} × ${esc(l.name)}</span><b class="num">${money(l.qty*l.price)}</b></div>`).join('')}
+      <div class="it"><span>Shipping and sales tax</span><span class="muted">On your invoice</span></div></div>
+    <div class="tot"><span>Devices, one time</span><b>${money(cartTotal())}</b></div>
+    <div class="list"><div class="it"><span>ELLA software · ${n} station${n===1?'':'s'} × ${money(SOFTWARE_PER_STATION,0)}</span><b class="num">${money(n*SOFTWARE_PER_STATION)}/mo</b></div></div>
+    <p class="tiny muted">Software billing starts when each device is activated, on a ${CONTRACT_MONTHS}-month agreement. Card payments are ${rateText()} per transaction.</p>
+    ${editable?`<a class="btn primary" href="#checkout">Check out</a><a class="btn" href="#products">Keep shopping</a>`:`<a class="btn sm ghost" href="#cart">Edit cart</a>`}
+  </div>`;
+}
+function pageCart(){
+  const lines=cartLines();
+  if(!lines.length) return `<section class="hero" style="padding-bottom:56px"><div class="wrap"><div class="card empty">
+      <h1 style="font-size:clamp(30px,4vw,44px)">Your cart is empty</h1>
+      <p class="muted" style="margin-top:10px">Add an ELLA Handheld for your servers or ELLA Go for the counter.</p>
+      <div class="ctas" style="justify-content:center"><button class="btn primary" data-act="addcart" data-key="handheld">Add an ELLA Handheld · ${money(HANDHELD_PRICE,0)}</button><a class="btn" href="#products">See all products</a></div></div></div></section>${footer()}`;
+  return `<section class="hero" style="padding-bottom:56px"><div class="wrap">
+    <div class="steps-mini"><span class="on">1 · Cart</span><span>2 · Checkout</span><span>3 · Done</span></div>
+    <h1 style="margin-top:10px;font-size:clamp(32px,4.4vw,52px)">Your cart</h1>
+    <div class="shop" style="margin-top:24px">
+      <div class="card">
+        ${lines.map(l=>`<div class="cline">
+          <div class="thumb">${shopArt(l.key)}</div>
+          <div><b>${esc(l.name)}</b><div class="tiny muted">${esc(l.note)}</div><div class="tiny muted">${money(l.price,0)} each · plus ${money(SOFTWARE_PER_STATION,0)}/month software</div>
+            <button class="btn sm ghost" style="padding:4px 0;margin-top:4px" data-act="cartrm" data-key="${l.key}">Remove</button></div>
+          <div class="qty" role="group" aria-label="Quantity of ${esc(l.name)}"><button data-act="cartdec" data-key="${l.key}" aria-label="One fewer">−</button><span aria-live="polite">${l.qty}</span><button data-act="cartinc" data-key="${l.key}" aria-label="One more">+</button></div>
+          <div class="amt">${money(l.qty*l.price)}</div></div>`).join('')}
+        ${SHOP.filter(it=>!CART[it.key]).map(it=>`<div class="it" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px"><span class="small">Add ${esc(it.name)}? <span class="muted">${esc(it.note)}</span></span><button class="btn sm" data-act="addcart" data-key="${it.key}" data-stay="1">Add · ${money(it.price,0)}</button></div>`).join('')}
+        <p class="tiny muted" style="margin-top:14px">Need a countertop register with a cash drawer? The ELLA Cash Station is quoted separately. <a href="#pricing/contact">Request a quote</a>.</p>
+      </div>
+      ${orderSummary(true)}
+    </div></div></section>${footer()}`;
+}
+function pageCheckout(sub){
+  if(sub==='done') return pageOrderDone();
+  if(!cartCount()) return pageCart();
+  const c=S.co||{};
+  const val=k=>esc(c[k]||'');
+  return `<section class="hero" style="padding-bottom:56px"><div class="wrap">
+    <div class="steps-mini"><span>1 · Cart</span><span class="on">2 · Checkout</span><span>3 · Done</span></div>
+    <h1 style="margin-top:10px;font-size:clamp(32px,4.4vw,52px)">Checkout</h1>
+    <div class="shop" style="margin-top:24px">
+      <form class="form" id="checkoutForm" novalidate>
+        <h3>Your business</h3>
+        <p class="tiny muted" style="margin-top:-8px">ELLA devices are sold to businesses. The business named here owns the equipment.</p>
+        <div class="two"><label class="f" for="o_biz">Legal business name<input id="o_biz" required value="${val('biz')}" autocomplete="organization"></label><label class="f" for="o_dba">Restaurant name (DBA) <span class="h">if different</span><input id="o_dba" value="${val('dba')}"></label></div>
+        <div class="two"><label class="f" for="o_name">Your name<input id="o_name" required value="${val('name')}" autocomplete="name"></label><label class="f" for="o_title">Your title<select id="o_title">${['Owner','Partner','General manager','Other'].map(t=>`<option ${c.title===t?'selected':''}>${t}</option>`).join('')}</select></label></div>
+        <div class="two"><label class="f" for="o_email">Email<input id="o_email" type="email" required value="${val('email')}" autocomplete="email"></label><label class="f" for="o_phone">Phone<input id="o_phone" type="tel" required value="${val('phone')}" autocomplete="tel"></label></div>
+        <h3 style="margin-top:6px">Ship to</h3>
+        <label class="f" for="o_addr">Street address<input id="o_addr" required value="${val('addr')}" autocomplete="street-address"></label>
+        <div class="two"><label class="f" for="o_city">City<input id="o_city" required value="${val('city')}" autocomplete="address-level2"></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="f" for="o_state">State<input id="o_state" required maxlength="2" value="${val('state')}" autocomplete="address-level1" placeholder="IL"></label><label class="f" for="o_zip">ZIP<input id="o_zip" required inputmode="numeric" maxlength="10" value="${val('zip')}" autocomplete="postal-code"></label></div></div>
+        <h3 style="margin-top:6px">How do you want to pay for the devices?</h3>
+        <div class="paychoice" role="radiogroup" aria-label="Payment option">
+          <label><input type="radio" name="o_pay" value="full" ${c.pay!=='finance'?'checked':''}><span><b>Pay in full · ${money(cartTotal())}</b><span class="small muted">We email a secure payment link with your invoice, including shipping and sales tax. Devices ship once it’s paid.</span></span></label>
+          <label><input type="radio" name="o_pay" value="finance" ${c.pay==='finance'?'checked':''}><span><b>Finance it · monthly payments</b><span class="small muted">Apply with ${FINANCE.partner?esc(FINANCE.partner):'our equipment-financing partner'}. A short application with a decision in minutes, subject to approval. The partner pays ELLA, and you make monthly payments to the partner.</span></span></label>
+        </div>
+        <label class="check" for="o_agree"><input type="checkbox" id="o_agree" ${c.agree?'checked':''}><span class="small">I agree to ELLA software at ${money(SOFTWARE_PER_STATION,0)} per station per month (${money(cartCount()*SOFTWARE_PER_STATION,0)}/month for this order) on a ${CONTRACT_MONTHS}-month agreement, starting when each device is activated.</span></label>
+        <p id="o_err" class="small" style="color:var(--bad);min-height:1.2em" role="alert"></p>
+        <button class="btn primary" type="submit" style="justify-self:start;padding:14px 22px">Place order</button>
+        <p class="tiny muted">No card is charged on this page. You’ll get an email to complete payment or your financing application.</p>
+      </form>
+      ${orderSummary(false)}
+    </div></div></section>${footer()}`;
+}
+function pageOrderDone(){
+  const o=S.lastOrder; if(!o) return pageCart();
+  const fin=o.pay==='finance';
+  return `<section class="hero" style="padding-bottom:56px"><div class="wrap" style="max-width:760px">
+    <div class="steps-mini"><span>1 · Cart</span><span>2 · Checkout</span><span class="on">3 · Done</span></div>
+    <h1 style="margin-top:10px;font-size:clamp(32px,4.4vw,52px)">Thanks, ${esc(o.name.split(' ')[0])}. Your order is in.</h1>
+    <p class="lead">Order <b class="mono">${esc(o.number)}</b> for ${esc(o.dba||o.biz)}. We’ll contact you at ${esc(o.email)} within one business day.</p>
+    <div class="card" style="margin-top:24px"><h3>What happens next</h3><div class="list">
+      ${fin?`<div class="it"><span>1. Apply for financing</span><b>${FINANCE.applyUrl?'Use the button below':'We email your application link within one business day'}</b></div>
+             <div class="it"><span>2. Get a decision</span><b>Usually within minutes</b></div>
+             <div class="it"><span>3. Sign the financing agreement</span><b>The partner pays ELLA</b></div>`
+           :`<div class="it"><span>1. Pay your invoice</span><b>Secure link by email, within one business day</b></div>`}
+      <div class="it"><span>${fin?'4':'2'}. We set up your menu and floor plan</span><b>Send us your menu</b></div>
+      <div class="it"><span>${fin?'5':'3'}. Devices ship ready to go</span><b>Software billing starts at activation</b></div></div>
+      ${fin&&FINANCE.applyUrl?`<a class="btn primary" style="margin-top:14px" href="${esc(FINANCE.applyUrl)}" target="_blank" rel="noopener">Apply for financing</a>`:''}</div>
+    <div class="card" style="margin-top:16px"><h3>Your order</h3><div class="list">
+      ${o.lines.map(l=>`<div class="it"><span>${l.qty} × ${esc(l.name)}</span><b class="num">${money(l.qty*l.price)}</b></div>`).join('')}
+      <div class="it"><span>Devices, one time</span><b class="num">${money(o.total)}</b></div>
+      <div class="it"><span>Paying</span><b>${fin?'Financing, monthly payments':'In full, by invoice'}</b></div>
+      <div class="it"><span>ELLA software</span><b class="num">${money(o.monthly)}/mo</b></div>
+      <div class="it"><span>Ship to</span><b style="text-align:right">${esc(o.addr)}, ${esc(o.city)}, ${esc(o.state)} ${esc(o.zip)}</b></div></div></div>
+    <div class="ctas"><a class="btn" href="#home">Back to the website</a><a class="btn" href="#pricing/contact">Questions? Contact us</a></div>
   </div></section>${footer()}`;
 }
 
@@ -623,11 +792,50 @@ function pageCapital(){
   </div></section>${footer()}`;
 }
 
+/* =========================== INVESTORS PAGE =========================== */
+const DECK_PDF='ELLA-Pitch-Deck.pdf', DECK_SLIDES=14;
+const DECK_TITLES=['ELLA: the POS that listens','The problem','The solution','Bilingual voice ordering','The product','Products','Business model','Business Capital','Market','Go-to-market','Why ELLA wins','Where we are','Team','The ask'];
+const slideSrc=i=>`deck/slide-${String(i+1).padStart(2,'0')}.jpg`;
+function pageInvestors(){
+  const i=Math.min(DECK_SLIDES-1,Math.max(0,S.deckI||0)); const done=S.invJoined;
+  return `<section class="hero"><div class="wrap grid">
+    <div><div class="eyebrow">Investors</div><h1 style="margin-top:12px;font-size:clamp(36px,5.4vw,64px)">The POS that listens. In English and Spanish.</h1>
+      <p class="lead">ELLA is a voice-first point of sale for restaurants. The guest orders out loud, ELLA writes it down, the server confirms it, and the kitchen gets it. Built and tested by a restaurant owner in Skokie, Illinois.</p>
+      <div class="ctas"><a class="btn primary" href="${DECK_PDF}" download>Download the pitch deck (PDF)</a><a class="btn" href="#investors/contact">Talk to the founder</a></div></div>
+    <div class="invstats">
+      <div class="card"><b>EN + ES</b><span class="muted">voice order taking, one kitchen ticket</span></div>
+      <div class="card"><b>3</b><span class="muted">revenue streams: devices and software, payments, lending</span></div>
+      <div class="card"><b>1M+</b><span class="muted">US restaurant locations</span></div>
+      <div class="card"><b>Live</b><span class="muted">working product at Caribana Island Bar &amp; Grill</span></div>
+    </div>
+  </div></section>
+  <section class="band" id="deck"><div class="wrap">
+    <div class="sec-head"><h2>Pitch deck</h2><p>Flip through the deck here, or <a href="${DECK_PDF}" download>download the PDF</a>.</p></div>
+    <div class="deckview">
+      <div class="stage2"><img src="${slideSrc(i)}" alt="Slide ${i+1}: ${esc(DECK_TITLES[i])}" width="1280" height="720">
+        <button class="nav prev" data-act="deckprev" aria-label="Previous slide" ${i===0?'disabled':''}>‹</button>
+        <button class="nav next" data-act="decknext" aria-label="Next slide" ${i===DECK_SLIDES-1?'disabled':''}>›</button></div>
+      <div class="deckbar"><span class="muted small">Slide ${i+1} of ${DECK_SLIDES} · ${esc(DECK_TITLES[i])}</span><a class="btn sm" href="${DECK_PDF}" target="_blank" rel="noopener">Open full PDF</a></div>
+      <div class="thumbs">${Array.from({length:DECK_SLIDES},(_,k)=>`<button class="${k===i?'on':''}" data-act="deckgo" data-i="${k}" aria-label="Go to slide ${k+1}: ${esc(DECK_TITLES[k])}" aria-current="${k===i}"><img src="${slideSrc(k)}" alt="" loading="lazy" width="160" height="90"></button>`).join('')}</div>
+    </div>
+  </div></section>
+  <section style="padding:56px 0"><div class="wrap" style="max-width:760px" id="invcontact">
+    ${done?`<div class="card"><h3>Thanks, ${esc(done.name)}.</h3><p class="muted">We’ll be in touch at ${esc(done.email)} within two business days.</p></div>`:
+    `<form class="form" id="invForm"><h3>Talk to the founder</h3><p class="muted small">Interested in ELLA? Leave your details and we’ll set up a call and a live demo.</p>
+      <div class="two"><label class="f" for="i_name">Your name<input id="i_name" required autocomplete="name"></label><label class="f" for="i_firm"><span>Firm or fund <span class="muted" style="font-weight:500">(optional)</span></span><input id="i_firm" autocomplete="organization"></label></div>
+      <div class="two"><label class="f" for="i_email">Email<input id="i_email" type="email" required autocomplete="email"></label><label class="f" for="i_phone"><span>Phone <span class="muted" style="font-weight:500">(optional)</span></span><input id="i_phone" type="tel" autocomplete="tel"></label></div>
+      <label class="f" for="i_msg"><span>Message <span class="muted" style="font-weight:500">(optional)</span></span><textarea id="i_msg" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" id="i_acc"> I am an accredited investor</label>
+      <button class="btn primary" type="submit">Request a call</button></form>`}
+    <p class="tiny muted" style="margin-top:20px">This page and the pitch deck are for information only. They are not an offer to sell, or a solicitation of an offer to buy, any securities. Any offering will be made only to qualified investors through definitive legal documents. Figures in the deck marked illustrative are estimates, not guarantees of future results.</p>
+  </div></section>${footer()}`;
+}
+
 function contactForm(focus){
   return `<form class="form" id="contactForm" ${focus?'data-focus="1"':''}><h3>Get ELLA for my restaurant</h3>
     <div class="two"><label class="f" for="c_name">Your name<input id="c_name" required autocomplete="name"></label><label class="f" for="c_rest">Restaurant<input id="c_rest" required></label></div>
     <div class="two"><label class="f" for="c_email">Email<input id="c_email" type="email" required autocomplete="email"></label><label class="f" for="c_phone">Phone<input id="c_phone" autocomplete="tel"></label></div>
-    <div class="two"><label class="f" for="c_hh">Handhelds needed<input id="c_hh" type="number" min="1" value="3"></label><label class="f" for="c_plan">Buy or lease?<select id="c_plan"><option>Buy ($${HANDHELD_PRICE} each)</option><option>Lease ($${LEASE_PER_HANDHELD}/month each)</option><option>Not sure yet</option></select></label></div>
+    <div class="two"><label class="f" for="c_hh">Handhelds needed<input id="c_hh" type="number" min="1" value="3"></label><label class="f" for="c_plan">Paying for devices<select id="c_plan"><option>Pay in full ($${HANDHELD_PRICE} each)</option><option>Finance (monthly payments)</option><option>Not sure yet</option></select></label></div>
     <div class="two"><label class="f" for="c_station">Cash station?<select id="c_station"><option>No</option><option>Yes, send a quote</option><option>Not sure</option></select></label></div>
     <button class="btn primary" type="submit">Request a demo</button><p class="tiny muted">We'll reach out within one business day.</p></form>`;
 }
@@ -678,7 +886,7 @@ function pageApply(){
 function pageSignin(){
   return `<div class="signin">
     <div style="grid-column:1/-1"><div class="eyebrow">Sign in</div><h2 style="margin-top:8px">Welcome back</h2><p class="muted" style="margin-top:8px">This preview opens demo accounts. Secure sign-in for real accounts comes with the production launch.</p></div>
-    <div class="acct"><span class="pill wave">Merchant</span><h3>Restaurant owners and managers</h3><p class="muted small">Sales and transactions, menu changes and 86’d items, handhelds and lease billing.</p><button class="btn primary" data-act="signin" data-role="merchant">Open demo: Caribana Island Bar &amp; Grill</button></div>
+    <div class="acct"><span class="pill wave">Merchant</span><h3>Restaurant owners and managers</h3><p class="muted small">Sales and transactions, menu changes and 86’d items, devices and software billing.</p><button class="btn primary" data-act="signin" data-role="merchant">Open demo: Caribana Island Bar &amp; Grill</button></div>
     <div class="acct"><span class="pill">Partner</span><h3>Resellers</h3><p class="muted small">Your restaurants, processing volume and lead registration.</p><button class="btn dark" data-act="signin" data-role="partner">Open demo partner account</button><a class="small" href="#partners/apply">Not a partner yet? Apply</a></div>
   </div>`;
 }
@@ -696,31 +904,139 @@ function barChart(vals,labels,fmt,h=180){
 /* =========================== MERCHANT PORTAL =========================== */
 function merchantPortal(tab){
   tab=tab||'overview';
-  const tabs=[['overview','Overview'],['transactions','Transactions'],['menu','Menu'],['employees','Employees'],['timeclock','Time clock'],['devices','Devices & billing']];
+  const tabs=[['overview','Overview'],['sales','Sales'],['transactions','Transactions'],['menu','Menu'],['employees','Employees'],['timeclock','Time clock'],['devices','Devices & billing']];
   const onNow=employees().filter(e=>e.active!==false&&openPunch(e.id)).length;
   const md=menuDoc(); const off=md.items.filter(i=>!i.avail).length;
   let body='';
-  if(tab==='overview') body=mOverview(); if(tab==='transactions') body=mTransactions(); if(tab==='menu') body=mMenu(); if(tab==='devices') body=mDevices(); if(tab==='employees') body=mEmployees(); if(tab==='timeclock') body=mClock();
+  if(tab==='overview') body=mOverview(); if(tab==='sales') body=mSales(); if(tab==='transactions') body=mTransactions(); if(tab==='menu') body=mMenu(); if(tab==='devices') body=mDevices(); if(tab==='employees') body=mEmployees(); if(tab==='timeclock') body=mClock();
   return `<div class="portal"><aside class="side"><div class="who"><span class="tiny muted">Merchant</span><b>${esc(MERCHANT.name)}</b><span class="tiny muted">${esc(MERCHANT.addr)}</span></div>
     ${tabs.map(([k,l])=>`<a href="#merchant/${k}" class="${tab===k?'on':''}"><span class="lbl">${ICONS[k]||''}${l}</span>${k==='menu'&&off?`<span class="pill bad">${off} 86’d</span>`:''}${k==='timeclock'&&onNow?`<span class="pill ok">${onNow} on</span>`:''}</a>`).join('')}
     <div class="spacer"></div><a href="#" class="sideout" data-act="signout">Sign out</a></aside>
     <section class="pmain">${body}</section></div>`;
 }
+
+/* ---- sales periods (shared by Overview, Sales and Transactions) ---- */
+const DAY=864e5;
+const sod=d=>{const x=new Date(d); x.setHours(0,0,0,0); return x;};
+const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseDay=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||''); return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const dataStart=()=>new Date(new Date().getFullYear(),0,1);
+const fmtD=(d,y)=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})});
+const PERIODS=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['month','This month'],['quarter','This quarter'],['year','This year'],['custom','Custom']];
+// returns {from,to (exclusive),label,prevFrom,prevTo,prevLabel}
+function periodRange(key){
+  const now=new Date(), t=sod(now), tom=new Date(t.getTime()+DAY), el=now-t;
+  const q0=new Date(t.getFullYear(),Math.floor(t.getMonth()/3)*3,1);
+  const todate=(from,prevFrom,label,prevLabel)=>({from,to:now,label,prevFrom,prevTo:new Date(prevFrom.getTime()+(now-from)),prevLabel});
+  switch(String(key)){
+    case 'today': case '1': return {from:t,to:now,label:fmtD(t),prevFrom:new Date(t-DAY),prevTo:new Date(t-DAY+el),prevLabel:'yesterday at this time'};
+    case 'yesterday': { const y=new Date(t-DAY); return {from:y,to:t,label:y.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),prevFrom:new Date(y-7*DAY),prevTo:new Date(t-7*DAY),prevLabel:'the same day last week'}; }
+    case 'week': { const w=weekStart(0); return todate(w,weekStart(1),`${fmtD(w)} to today`,'last week at this time'); }
+    case '7': return {from:new Date(t-6*DAY),to:now,label:'Last 7 days',prevFrom:new Date(t-13*DAY),prevTo:new Date(now-7*DAY),prevLabel:'the 7 days before'};
+    case '30': return {from:new Date(t-29*DAY),to:now,label:'Last 30 days',prevFrom:new Date(t-59*DAY),prevTo:new Date(now-30*DAY),prevLabel:'the 30 days before'};
+    case 'month': { const m=new Date(t.getFullYear(),t.getMonth(),1); return todate(m,new Date(t.getFullYear(),t.getMonth()-1,1),m.toLocaleDateString('en-US',{month:'long',year:'numeric'}),'last month at this point'); }
+    case 'quarter': return todate(q0,new Date(q0.getFullYear(),q0.getMonth()-3,1),`Q${Math.floor(q0.getMonth()/3)+1} ${q0.getFullYear()}`,'last quarter at this point');
+    case 'year': { const y0=new Date(t.getFullYear(),0,1); return todate(y0,new Date(t.getFullYear()-1,0,1),`${t.getFullYear()} year to date`,'last year at this point'); }
+    case 'custom': default: {
+      let a=parseDay(S.cFrom)||new Date(t.getFullYear(),t.getMonth(),1), b=parseDay(S.cTo)||t; if(b<a){ const x=a; a=b; b=x; }
+      const to=new Date(b.getTime()+DAY), len=to-a;
+      return {from:a,to:to>now?now:to,label:`${fmtD(a,true)} – ${fmtD(b,true)}`,prevFrom:new Date(a-len),prevTo:a,prevLabel:'the same number of days before'};
+    }
+  }
+}
+// Role of whoever rang the check: from the Employees list when it says Server or Bartender, otherwise the sample default.
+const SAMPLE_ROLES={Alex:'Server',Breana:'Server',Marco:'Bartender',Dani:'Server',Jordan:'Bartender'};
+function staffRole(name){ const e=employees().find(x=>x.name.split(' ')[0].toLowerCase()===String(name).toLowerCase());
+  return e&&(e.role==='Server'||e.role==='Bartender')?e.role:(SAMPLE_ROLES[name]||'Server'); }
+function byStaff(rows){ const m={}; rows.forEach(x=>{ const o=m[x.server]||(m[x.server]={name:x.server,role:staffRole(x.server),n:0,sub:0,tax:0,tip:0,total:0}); o.n++; o.sub+=x.sub; o.tax+=x.tax; o.tip+=x.tip; o.total+=x.total; });
+  return Object.values(m).sort((a,b)=>b.total-a.total); }
+function txBetween(a,b){ return transactions().filter(x=>x.at>=a&&x.at<b); }
+function salesStats(rows){ const s=k=>r2(rows.reduce((t,x)=>t+x[k],0)); const total=s('total');
+  return {n:rows.length,total,sub:s('sub'),tax:s('tax'),tip:s('tip'),fee:s('fee'),net:s('net'),avg:rows.length?total/rows.length:0}; }
+function changeTag(cur,pr,label){ if(pr.from<dataStart()) return `<span class="tiny muted">No earlier sales to compare</span>`;
+  const prev=salesStats(txBetween(pr.from,pr.to)).total; if(!prev) return `<span class="tiny muted">No sales ${label}</span>`;
+  const d=(cur-prev)/prev*100; return `<span class="tiny ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% vs ${label}</span>`; }
+function periodTile(key,title,hi){ const P=periodRange(key), st=salesStats(txBetween(P.from,P.to));
+  return `<a class="tile link ${hi?'hi':''}" href="#merchant/sales" data-act="salesgo" data-p="${key}"><span class="l">${title}</span><span class="v">${money(st.total,st.total>=10000?0:2)}</span>
+    <span class="tiny muted">${esc(P.label)} · ${st.n.toLocaleString()} checks · ${money(st.tip,0)} tips</span>${changeTag(st.total,{from:P.prevFrom,to:P.prevTo},P.prevLabel)}</a>`; }
+function salesBuckets(P){
+  const rows=txBetween(P.from,P.to), days=Math.ceil((sod(P.to)-P.from)/DAY)+(P.to-sod(P.to)>0?1:0);
+  let unit, keyOf, list=[];
+  if(days<=1){ unit='hour'; for(let h=11;h<=22;h++) list.push({k:h,l:(h%12||12)+(h<12?'a':'p')}); keyOf=x=>Math.min(22,Math.max(11,x.at.getHours())); }
+  else if(days<=62){ unit='day'; for(let d=new Date(P.from);d<P.to;d=new Date(d.getTime()+DAY)){ list.push({k:isoDay(d),l:String(d.getDate())}); } keyOf=x=>isoDay(x.at); }
+  else if(days<=190){ unit='week'; for(let d=sod(P.from);d<P.to;d=new Date(d.getTime()+7*DAY)) list.push({k:list.length,l:fmtD(d),d}); keyOf=x=>Math.floor((x.at-sod(P.from))/(7*DAY)); }
+  else { unit='month'; for(let d=new Date(P.from.getFullYear(),P.from.getMonth(),1);d<P.to;d=new Date(d.getFullYear(),d.getMonth()+1,1)) list.push({k:d.getFullYear()*12+d.getMonth(),l:MONTHS[d.getMonth()]}); keyOf=x=>x.at.getFullYear()*12+x.at.getMonth(); }
+  const m=new Map(list.map(b=>[b.k,0])); rows.forEach(x=>{const k=keyOf(x); if(m.has(k)) m.set(k,m.get(k)+x.total);});
+  return {unit,vals:list.map(b=>r2(m.get(b.k))),labels:list.map(b=>b.l)};
+}
+function mSales(){
+  const key=S.salesP||'month', P=periodRange(key), rows=txBetween(P.from,P.to), st=salesStats(rows);
+  const B=salesBuckets(P);
+  const by=(f)=>{ const m={}; rows.forEach(x=>{ const k=f(x); const o=m[k]||(m[k]={n:0,total:0,tip:0}); o.n++; o.total+=x.total; o.tip+=x.tip; }); return Object.entries(m).sort((a,b)=>b[1].total-a[1].total); };
+  const methods=by(x=>x.method), servers=by(x=>x.server);
+  const today=sod(new Date());
+  return `<div class="phead"><div><h2>Sales</h2><p class="muted small">${esc(P.label)} · ${st.n.toLocaleString()} checks</p></div><span class="demo-banner">Sample transactions</span></div>
+    <div class="toolbar">
+      <div class="seg wrapseg">${PERIODS.map(([k,l])=>`<button class="${key===k?'on':''}" data-act="salesp" data-v="${k}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="toolbar daterange" aria-label="Custom date range">
+      <label class="f inline" for="salesFrom">From<input type="date" id="salesFrom" value="${isoDay(P.from)}" min="${isoDay(dataStart())}" max="${isoDay(today)}"></label>
+      <label class="f inline" for="salesTo">To<input type="date" id="salesTo" value="${isoDay(new Date(Math.min(P.to-1,Date.now())))}" min="${isoDay(dataStart())}" max="${isoDay(today)}"></label>
+      <div class="seg">${[['lastmonth','Last month'],['lastquarter','Last quarter']].map(([k,l])=>`<button data-act="salesquick" data-v="${k}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="tiles">
+      <div class="tile hi"><span class="l">Total collected</span><span class="v">${money(st.total,st.total>=10000?0:2)}</span><span class="tiny muted">sales + tax + tips</span>${changeTag(st.total,{from:P.prevFrom,to:P.prevTo},P.prevLabel)}</div>
+      <div class="tile"><span class="l">Net sales</span><span class="v">${money(st.sub,st.sub>=10000?0:2)}</span><span class="tiny muted">before tax and tips</span></div>
+      <div class="tile"><span class="l">Tax collected</span><span class="v">${money(st.tax,st.tax>=10000?0:2)}</span><span class="tiny muted">state + local</span></div>
+      <div class="tile"><span class="l">Tips</span><span class="v">${money(st.tip,st.tip>=10000?0:2)}</span><span class="tiny muted">${st.sub?(st.tip/st.sub*100).toFixed(1):'0'}% of net sales</span></div>
+      <div class="tile"><span class="l">Checks</span><span class="v">${st.n.toLocaleString()}</span><span class="tiny muted">avg ${money(st.avg)} per check</span></div>
+      <div class="tile"><span class="l">Card fees</span><span class="v">${money(st.fee,st.fee>=10000?0:2)}</span><span class="tiny muted">deposited ${money(st.net,0)}</span></div>
+    </div>
+    <div class="card"><h3>Sales by ${B.unit}</h3>${st.n?barChart(B.vals,B.labels,v=>k$(v)):'<p class="muted">No sales in this period.</p>'}</div>
+    <div style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr)">
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>By employee</h3>
+          <div class="seg">${[['all','All'],['Server','Servers'],['Bartender','Bartenders']].map(([k,l])=>`<button class="${(S.staffRole||'all')===k?'on':''}" data-act="staffrole" data-v="${k}">${l}</button>`).join('')}</div></div>
+        ${(()=>{ const list=byStaff(rows).filter(o=>(S.staffRole||'all')==='all'||o.role===S.staffRole); const T=k=>list.reduce((t,o)=>t+o[k],0);
+          return `<div class="tablewrap" style="margin-top:10px"><table class="data"><thead><tr><th>Employee</th><th>Role</th><th class="r">Checks</th><th class="r">Net sales</th><th class="r">Sales tax</th><th class="r">Tips</th><th class="r">Total</th></tr></thead><tbody>
+          ${list.map(o=>`<tr><td><b>${esc(o.name)}</b></td><td>${o.role==='Bartender'?'<span class="pill">Bartender</span>':'<span class="pill wave">Server</span>'}</td><td class="r">${o.n}</td><td class="r">${money(o.sub)}</td><td class="r">${money(o.tax)}</td><td class="r">${money(o.tip)}</td><td class="r">${money(o.total)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No sales.</td></tr>'}
+          ${list.length?`<tr class="total"><td colspan="2">Total</td><td class="r">${T('n')}</td><td class="r">${money(T('sub'))}</td><td class="r">${money(T('tax'))}</td><td class="r">${money(T('tip'))}</td><td class="r">${money(T('total'))}</td></tr>`:''}</tbody></table></div>`; })()}
+        <p class="tiny muted" style="margin-top:8px">Sales tax and tips are counted for the employee who closed the check. Net sales are before tax and tips.</p></div>
+      <div class="card"><h3>By payment method</h3><div class="list">${methods.map(([k,o])=>`<div class="it" style="display:block"><div style="display:flex;justify-content:space-between"><span>${k}</span><b class="num">${money(o.total,0)} · ${Math.round(o.total/(st.total||1)*100)}%</b></div><div class="meter"><i style="width:${o.total/(st.total||1)*100}%"></i></div></div>`).join('')||'<p class="muted">No sales.</p>'}</div>
+        <div class="toolbar" style="margin-top:14px"><button class="btn sm" data-act="salescsv">Copy as CSV</button><a class="btn sm" href="#merchant/transactions" data-act="salestx">See these transactions</a></div></div>
+    </div>`;
+}
+
 function mOverview(){
   const tx=transactions(); const now=new Date(); const today=new Date(); today.setHours(0,0,0,0);
   const sum=(arr,k)=>r2(arr.reduce((t,x)=>t+x[k],0));
   const tToday=tx.filter(x=>x.at>=today); const d7=new Date(today); d7.setDate(d7.getDate()-6); const t7=tx.filter(x=>x.at>=d7);
   const days=[]; for(let i=13;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); const e=new Date(d); e.setDate(e.getDate()+1); days.push({d,v:sum(tx.filter(x=>x.at>=d&&x.at<e),'total')}); }
-  const byMethod=['Tap','Card','Cash'].map(m=>({m,v:sum(tx.filter(x=>x.method===m),'total')})); const all=byMethod.reduce((t,x)=>t+x.v,0);
+  const t30=tx.filter(x=>x.at>=new Date(today-29*864e5)); const byMethod=['Tap','Card','Cash'].map(m=>({m,v:sum(t30.filter(x=>x.method===m),'total')})); const all=byMethod.reduce((t,x)=>t+x.v,0);
   const top={}; const R=rng(9); MENU_SEED.filter(m=>m.price>0&&!/^add-/.test(m.id)).forEach(m=>top[m.name]=Math.round(R()*90+(m.cat==='Entrees'?60:m.cat==='Wings'?50:10)));
   const topList=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,6); const topMax=topList[0][1];
-  const lease=MERCHANT.handhelds.length*LEASE_PER_HANDHELD;
-  return `<div class="phead"><div><span class="tiny muted">${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</span><h2>Good evening</h2></div><span class="demo-banner">Demo account with sample transactions</span></div>
+  const lease=MERCHANT.handhelds.length*SOFTWARE_PER_STATION;
+  // today vs yesterday at the same time; this week (Mon–today) vs the same days last week
+  const between=(a,b)=>tx.filter(x=>x.at>=a&&x.at<b);
+  const yStart=new Date(today); yStart.setDate(yStart.getDate()-1);
+  const tY=between(yStart,today), tYsoFar=between(yStart,new Date(now.getTime()-864e5));
+  const wk=weekStart(0), lwk=weekStart(1), lwkSoFar=new Date(now.getTime()-7*864e5);
+  const tW=tx.filter(x=>x.at>=wk), tLW=between(lwk,lwkSoFar);
+  const cmp=(cur,prev,label)=>{ if(!prev) return `<span class="tiny muted">${label}: no sales</span>`; const d=(cur-prev)/prev*100;
+    return `<span class="tiny ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% vs ${label}</span>`; };
+  const onNow=employees().filter(e=>e.active!==false&&openPunch(e.id));
+  const hrsToday=employees().reduce((t,e)=>t+hrs(workedMs(e.id,today,new Date(today.getTime()+864e5))),0);
+  const greet=now.getHours()<12?'Good morning':now.getHours()<17?'Good afternoon':'Good evening';
+  const wkLabel=wk.getTime()===today.getTime()?'Monday, so far':`${wk.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} to today`;
+  return `<div class="phead"><div><span class="tiny muted">${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</span><h2>${greet}</h2></div><span class="demo-banner">Demo account with sample transactions</span></div>
     <div class="tiles">
-      <div class="tile hi"><span class="l">Sales today</span><span class="v">${money(sum(tToday,'total'))}</span><span class="tiny muted">${tToday.length} checks</span></div>
-      <div class="tile"><span class="l">Last 7 days</span><span class="v">${money(sum(t7,'total'),0)}</span><span class="tiny muted">${t7.length} checks</span></div>
-      <div class="tile"><span class="l">Average check (30 days)</span><span class="v">${money(sum(tx,'total')/tx.length)}</span><span class="tiny muted">incl. tax and tip</span></div>
-      <div class="tile"><span class="l">Card fees (30 days)</span><span class="v">${money(sum(tx,'fee'),0)}</span><span class="tiny muted">at ${rateText()}</span></div>
+      ${periodTile('today','Sales today',true)}
+      ${periodTile('yesterday','Sales yesterday')}
+      ${periodTile('week','Sales this week')}
+      ${periodTile('month','Sales this month')}
+      ${periodTile('quarter','Sales this quarter')}
+      ${periodTile('year','Sales this year')}
+      <a class="tile link" href="#merchant/sales" data-act="salesgo" data-p="custom"><span class="l">Custom date range</span><span class="v" style="font-size:20px;margin-top:6px">Pick any dates →</span><span class="tiny muted">Sales, tax, tips and servers for any period</span></a>
+      <div class="tile"><span class="l">On the clock now</span><span class="v">${onNow.length}</span><span class="tiny muted">${hrsToday.toFixed(1)} staff hours today</span><a class="tiny" href="#merchant/timeclock">Time clock →</a></div>
     </div>
     <div class="cols">
       <div class="card"><h3>Daily sales, last 14 days</h3>${barChart(days.map(x=>x.v),days.map(x=>x.d.getDate()+''),v=>k$(v))}</div>
@@ -731,7 +1047,7 @@ function mOverview(){
         <div style="display:flex;gap:8px;margin-top:10px"><input readonly value="${BOOK_URL_ES}" class="mono" style="font-size:12px" aria-label="Spanish booking link"><button class="btn sm" data-act="copybookes">Copy Spanish link</button></div>
         <div class="toolbar" style="margin-top:8px"><a class="btn sm" href="${BOOK_URL_ES}" target="_blank" rel="noopener">Abrir en español</a><button class="btn sm" data-act="copybookbtnes">Copy Spanish button</button></div>
         <h3 style="margin-top:20px">Payment mix (30 days)</h3><div class="list">${byMethod.map(x=>`<div class="it" style="display:block"><div style="display:flex;justify-content:space-between"><span>${x.m}</span><b class="num">${money(x.v,0)} · ${Math.round(x.v/all*100)}%</b></div><div class="meter"><i style="width:${x.v/all*100}%"></i></div></div>`).join('')}</div>
-        <h3 style="margin-top:20px">Your plan</h3><div class="list"><div class="it"><span>${MERCHANT.handhelds.length} handhelds × $${LEASE_PER_HANDHELD}</span><b class="num">${money(lease)}/mo</b></div><div class="it"><span>Agreement ends</span><b>${endDate().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</b></div></div></div>
+        <h3 style="margin-top:20px">Your plan</h3><div class="list"><div class="it"><span>Software · ${MERCHANT.handhelds.length} stations × $${SOFTWARE_PER_STATION}</span><b class="num">${money(lease)}/mo</b></div><div class="it"><span>Agreement ends</span><b>${endDate().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</b></div></div></div>
     </div>
     <div class="cols">
       <div class="card"><h3>Best sellers this month</h3><div class="list">${topList.map(([n,v])=>`<div class="it" style="display:block"><div style="display:flex;justify-content:space-between"><span>${esc(n)}</span><b class="num">${v}</b></div><div class="meter"><i style="width:${v/topMax*100}%"></i></div></div>`).join('')}</div></div>
@@ -743,17 +1059,18 @@ function mOverview(){
 function statusPill(s){ return s==='online'?`<span class="pill ok"><i></i>Online</span>`:s==='charging'?`<span class="pill warn"><i></i>Charging</span>`:`<span class="pill bad"><i></i>Offline</span>`; }
 function endDate(){ const d=new Date(MERCHANT.start); d.setMonth(d.getMonth()+CONTRACT_MONTHS); d.setDate(d.getDate()-1); return d; }
 function filteredTx(){
-  const tx=transactions(); const today=new Date(); today.setHours(0,0,0,0); const from=new Date(today); from.setDate(from.getDate()-(+S.txRange-1));
+  const tx=transactions(); const P=periodRange(S.txRange);
   const q=S.txQ.trim().toLowerCase();
-  return tx.filter(x=>x.at>=from && (S.txMethod==='all'||x.method===S.txMethod) && (!q||[x.id,x.table,x.server].some(v=>String(v).toLowerCase().includes(q))));
+  return tx.filter(x=>x.at>=P.from && x.at<P.to && (S.txMethod==='all'||x.method===S.txMethod) && (!q||[x.id,x.table,x.server].some(v=>String(v).toLowerCase().includes(q))));
 }
 function mTransactions(){
   const rows=filteredTx(); const sum=k=>r2(rows.reduce((t,x)=>t+x[k],0)); const shown=rows.slice(0,S.txShow);
   const dt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-  return `<div class="phead"><div><h2>Transactions</h2><p class="muted small">${rows.length} payments · ${money(sum('total'))} collected · ${money(sum('fee'))} in card fees</p></div>
+  return `<div class="phead"><div><h2>Transactions</h2><p class="muted small">${esc(periodRange(S.txRange).label)} · ${rows.length} payments · ${money(sum('total'))} collected · ${money(sum('fee'))} in card fees</p></div>
       <button class="btn sm" data-act="copycsv">Copy as CSV</button></div>
     <div class="toolbar">
-      <div class="seg">${[['1','Today'],['7','7 days'],['30','30 days']].map(([k,l])=>`<button class="${S.txRange===k?'on':''}" data-act="txrange" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="seg wrapseg">${[['1','Today'],['7','7 days'],['30','30 days'],['month','Month'],['quarter','Quarter'],['year','Year'],['custom','Custom']].map(([k,l])=>`<button class="${S.txRange===k?'on':''}" data-act="txrange" data-v="${k}">${l}</button>`).join('')}</div>
+      ${S.txRange==='custom'?`<label class="f inline" for="txFrom">From<input type="date" id="txFrom" value="${isoDay(periodRange('custom').from)}" min="${isoDay(dataStart())}" max="${isoDay(sod(new Date()))}"></label><label class="f inline" for="txTo">To<input type="date" id="txTo" value="${isoDay(new Date(periodRange('custom').to-1))}" min="${isoDay(dataStart())}" max="${isoDay(sod(new Date()))}"></label>`:''}
       <div class="seg">${['all','Tap','Card','Cash'].map(k=>`<button class="${S.txMethod===k?'on':''}" data-act="txmethod" data-v="${k}">${k==='all'?'All methods':k}</button>`).join('')}</div>
       <input id="txQ" placeholder="Search check #, table or server" value="${esc(S.txQ)}" style="min-width:240px">
     </div>
@@ -786,28 +1103,29 @@ function mMenu(){
     </tbody></table></div>`;
 }
 function mDevices(){
-  const hh=MERCHANT.handhelds; const lease=hh.length*LEASE_PER_HANDHELD; const start=MERCHANT.start; const end=endDate();
+  const hh=MERCHANT.handhelds; const lease=hh.length*SOFTWARE_PER_STATION; const start=MERCHANT.start; const end=endDate();
   const now=new Date(); const elapsed=Math.max(0,(now.getFullYear()-start.getFullYear())*12+now.getMonth()-start.getMonth());
   const invoices=[]; for(let m=0;m<=elapsed;m++){ const d=new Date(start.getFullYear(),start.getMonth()+m,1); invoices.push({d,amt:lease,status:m<elapsed?'Paid':'Due '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}); }
   const reqs=Store.list('requests').filter(r=>r.merchant==='caribana').sort((a,b)=>b.createdAt-a.createdAt);
-  return `<div class="phead"><div><h2>Devices &amp; billing</h2><p class="muted small">${hh.length} leased handhelds · ${money(lease)} per month · agreement ${start.toLocaleDateString('en-US',{month:'short',year:'numeric'})} to ${end.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</p></div>
+  return `<div class="phead"><div><h2>Devices &amp; billing</h2><p class="muted small">${hh.length} handhelds owned · ${money(lease)} per month for software · agreement ${start.toLocaleDateString('en-US',{month:'short',year:'numeric'})} to ${end.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</p></div>
       <div class="toolbar"><button class="btn sm primary" data-act="reqdevice" data-kind="handheld">Request another handheld</button><button class="btn sm" data-act="reqdevice" data-kind="station">Ask about a Cash Station</button></div></div>
     <div class="tiles">
-      <div class="tile"><span class="l">Monthly lease</span><span class="v">${money(lease)}</span><span class="tiny muted">${hh.length} × $${LEASE_PER_HANDHELD}</span></div>
+      <div class="tile"><span class="l">Monthly software</span><span class="v">${money(lease)}</span><span class="tiny muted">${hh.length} stations × $${SOFTWARE_PER_STATION}</span></div>
       <div class="tile"><span class="l">Agreement</span><span class="v">${Math.min(elapsed+1,CONTRACT_MONTHS)} of ${CONTRACT_MONTHS}</span><span class="tiny muted">months</span></div>
       <div class="tile"><span class="l">Next invoice</span><span class="v">${money(lease)}</span><span class="tiny muted">${new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
     </div>
-    <div class="tablewrap"><table class="data"><thead><tr><th>Device</th><th>Model</th><th>Serial</th><th>Status</th><th>Last seen</th><th class="r">Lease</th></tr></thead><tbody>
-      ${hh.map(h=>`<tr><td><b>${esc(h.name)}</b></td><td>Sunmi handheld</td><td class="mono">${h.serial}</td><td>${statusPill(h.status)}</td><td>${h.seen}</td><td class="r">${money(LEASE_PER_HANDHELD)}/mo</td></tr>`).join('')}
+    <div class="tablewrap"><table class="data"><thead><tr><th>Device</th><th>Model</th><th>Serial</th><th>Status</th><th>Last seen</th><th class="r">Software</th></tr></thead><tbody>
+      ${hh.map(h=>`<tr><td><b>${esc(h.name)}</b></td><td>Sunmi handheld</td><td class="mono">${h.serial}</td><td>${statusPill(h.status)}</td><td>${h.seen}</td><td class="r">${money(SOFTWARE_PER_STATION)}/mo</td></tr>`).join('')}
     </tbody></table></div>
     ${reqs.length?`<div class="card"><h3>Your requests</h3><div class="list">${reqs.map(r=>`<div class="it"><span>${r.kind==='station'?'Cash Station quote':`${r.qty} more handheld${r.qty>1?'s':''}`}${r.note?` · <span class="muted">${esc(r.note)}</span>`:''}</span><span class="pill warn">Received ${new Date(r.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>`).join('')}</div></div>`:''}
-    <div class="card"><h3>Lease invoices</h3><div class="list">${invoices.reverse().map(v=>`<div class="it"><span>${v.d.toLocaleDateString('en-US',{month:'long',year:'numeric'})} · ${hh.length} handhelds</span><span class="num">${money(v.amt)} <span class="pill ${v.status==='Paid'?'ok':'warn'}">${v.status}</span></span></div>`).join('')}</div></div>`;
+    <div class="card"><h3>Software invoices</h3><div class="list">${invoices.reverse().map(v=>`<div class="it"><span>${v.d.toLocaleDateString('en-US',{month:'long',year:'numeric'})} · ${hh.length} handhelds</span><span class="num">${money(v.amt)} <span class="pill ${v.status==='Paid'?'ok':'warn'}">${v.status}</span></span></div>`).join('')}</div></div>`;
 }
 
 /* =========================== EMPLOYEES & TIME CLOCK =========================== */
 const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS={
   overview:ic('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+  sales:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   transactions:ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
   menu:ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/>'),
   employees:ic('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.6c2.9-.4 5.5 1.5 5.5 4.9"/>'),
@@ -986,7 +1304,7 @@ function renderModal(){
       <label class="f" for="ai_price">Price<input id="ai_price" inputmode="decimal" required placeholder="0.00"></label></div>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-act="closemodal">Cancel</button><button class="btn primary" type="submit">Add item</button></div></form>`;
   if(modal.type==='reqdevice') h=`<h3>${modal.kind==='station'?'Ask about a Cash Station':'Request more handhelds'}</h3><form id="reqForm" style="display:grid;gap:12px">
-      ${modal.kind==='station'?'<p class="muted small">We’ll send a quote for a countertop Sunmi register with ELLA installed.</p>':`<label class="f" for="rq_qty">How many?<input id="rq_qty" type="number" min="1" max="20" value="1"></label><p class="muted small" id="rq_cost">Adds ${money(LEASE_PER_HANDHELD)}/month to your lease. New handhelds follow your current agreement end date.</p>`}
+      ${modal.kind==='station'?'<p class="muted small">We’ll send a quote for a countertop Sunmi register with ELLA installed.</p>':`<label class="f" for="rq_qty">How many?<input id="rq_qty" type="number" min="1" max="20" value="1"></label><p class="muted small" id="rq_cost">${money(HANDHELD_PRICE)} per handheld, paid in full or financed, plus ${money(SOFTWARE_PER_STATION)}/month software. New handhelds follow your current agreement end date.</p>`}
       <label class="f" for="rq_note">Note (optional)<input id="rq_note" placeholder="${modal.kind==='station'?'e.g. for the host stand':'e.g. for the patio'}"></label>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-act="closemodal">Cancel</button><button class="btn primary" type="submit">Send request</button></div></form>`;
   if(modal.type==='emp'){ const e=modal.id?employees().find(x=>x.id===modal.id):null; const d=e||{name:'',phone:'',email:'',role:'Server',pin:modal.pin,wage:''};
@@ -1070,7 +1388,10 @@ function render(){
   }
   else if(r==='pricing') html=pagePricing(sub);
   else if(r==='products') html=pageProducts();
+  else if(r==='cart') html=pageCart();
+  else if(r==='checkout') html=pageCheckout(sub);
   else if(r==='capital') html=pageCapital();
+  else if(r==='investors') html=pageInvestors();
   else if(r==='partners') html=pagePartners(sub);
   else if(r==='signin') html=pageSignin();
   else html=pageHome();
@@ -1078,24 +1399,48 @@ function render(){
   $('#app').innerHTML=html; renderModal();
   if(keep){ const el=document.getElementById(keep); if(el&&el.tagName==='INPUT'){ el.focus(); try{el.setSelectionRange(pos,pos)}catch(e){} } }
   if(r==='pricing') updateCalc();
+  if(r==='investors'&&sub==='contact'){ const t=$('#invcontact'); t&&t.scrollIntoView({block:'start'}); }
   if(r==='capital'&&(sub==='notify'||sub==='faq')){ const t=$(sub==='notify'?'#capnotify':'#capfaq'); t&&t.scrollIntoView({block:'start'}); }
   if(r==='pricing'&&sub==='contact'){ const f=$('#contactForm'); f&&f.scrollIntoView({block:'center'}); }
 }
 function updateCalc(){ const hh=+($('#calcHH')||{}).value||4, cs=+($('#calcCS')||{}).value||80000; if(!$('#calcOut')) return;
-  const lease=hh*LEASE_PER_HANDHELD, fees=cs*RATE.pct/100+(cs/52)*RATE.fixed;
-  $('#qHH').textContent=hh+' handheld'+(hh>1?'s':''); $('#qCS').textContent=money(cs,0);
-  $('#calcOut').textContent=money(lease+fees,0); $('#calcBreak').textContent=`${money(lease,0)} lease + about ${money(fees,0)} in card fees (example rate, $52 average check). Buying instead: ${money(hh*HANDHELD_PRICE,0)} once, then about ${money(fees,0)}/month in card fees.`; }
+  const soft=hh*SOFTWARE_PER_STATION, fees=cs*RATE.pct/100+(cs/52)*RATE.fixed;
+  $('#qHH').textContent=hh+' station'+(hh>1?'s':''); $('#qCS').textContent=money(cs,0);
+  $('#calcOut').textContent=money(soft+fees,0); $('#calcBreak').textContent=`${money(soft,0)} software + about ${money(fees,0)} in card fees (example rate, $52 average check). Devices are a one-time cost: ${money(hh*HANDHELD_PRICE,0)} for ${hh} handheld${hh>1?'s':''}, paid in full or financed.`; }
 
 /* =========================== EVENTS =========================== */
+function saveCheckoutDraft(){ const v=id=>($('#'+id)||{}).value||''; const pay=(document.querySelector('input[name=o_pay]:checked')||{}).value||'full';
+  S.co={biz:v('o_biz'),dba:v('o_dba'),name:v('o_name'),title:v('o_title'),email:v('o_email'),phone:v('o_phone'),addr:v('o_addr'),city:v('o_city'),state:v('o_state'),zip:v('o_zip'),pay,agree:!!($('#o_agree')||{}).checked}; }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
   if(a==='scrim'){ if(e.target===b){ modal=null; renderModal(); } return; }
   if(b.tagName==='A') e.preventDefault();
   const md=()=>menuDoc().items.map(x=>({...x}));
   switch(a){
+    case 'addcart': { const it=SHOP.find(x=>x.key===b.dataset.key); if(!it) return; setCart(it.key,(CART[it.key]|0)+1);
+      toast(`Added ${it.name} to your cart`); if(!b.dataset.stay&&route()[0]!=='cart'){ go('cart'); return; } break; }
+    case 'cartinc': setCart(b.dataset.key,(CART[b.dataset.key]|0)+1); break;
+    case 'cartdec': setCart(b.dataset.key,(CART[b.dataset.key]|0)-1); break;
+    case 'cartrm': { const it=SHOP.find(x=>x.key===b.dataset.key); setCart(b.dataset.key,0); toast(`Removed ${it?it.name:'item'}`); break; }
+    case 'deckprev': case 'decknext': case 'deckgo': {
+      S.deckI=a==='deckgo'?+b.dataset.i:Math.min(DECK_SLIDES-1,Math.max(0,(S.deckI||0)+(a==='decknext'?1:-1)));
+      const tmp=document.createElement('div'); tmp.innerHTML=pageInvestors(); const cur=$('.deckview'), nx=tmp.querySelector('.deckview');
+      if(cur&&nx){ cur.replaceWith(nx); const f=$(`.deckview [data-act="${a}"]`)||$('.deckview .thumbs .on'); f&&!f.disabled&&f.focus({preventScroll:true}); } else render();
+      return; }
     case 'signin': S.session={role:b.dataset.role,...(S.applied&&b.dataset.role==='partner'?{name:S.applied.name,company:S.applied.company}:{})}; lsSet('ella-session',S.session); go(b.dataset.role); return;
     case 'signout': S.session=null; lsSet('ella-session',null); go('home'); toast('Signed out'); return;
     case 'txrange': S.txRange=b.dataset.v; S.txShow=60; break;
+    case 'salesgo': S.salesP=b.dataset.p; go('merchant/sales'); return;
+    case 'salesp': S.salesP=b.dataset.v; break;
+    case 'staffrole': S.staffRole=b.dataset.v; break;
+    case 'salesquick': { const t=sod(new Date()); let a,z;
+      if(b.dataset.v==='lastmonth'){ a=new Date(t.getFullYear(),t.getMonth()-1,1); z=new Date(t.getFullYear(),t.getMonth(),0); }
+      else { const q0=new Date(t.getFullYear(),Math.floor(t.getMonth()/3)*3,1); a=new Date(q0.getFullYear(),q0.getMonth()-3,1); z=new Date(q0-DAY); }
+      if(a<dataStart()) a=dataStart(); S.cFrom=isoDay(a); S.cTo=isoDay(z); S.salesP='custom'; break; }
+    case 'salestx': { const P=periodRange(S.salesP||'month'); S.cFrom=isoDay(P.from); S.cTo=isoDay(new Date(P.to-1)); S.txRange='custom'; S.txShow=60; go('merchant/transactions'); return; }
+    case 'salescsv': { const P=periodRange(S.salesP||'month'); const rows=txBetween(P.from,P.to); const st=salesStats(rows);
+      const lines=[`Sales report,${P.label}`,'','Employee,Role,Checks,Net sales,Sales tax,Tips,Total',...byStaff(rows).map(o=>[o.name,o.role,o.n,o.sub.toFixed(2),o.tax.toFixed(2),o.tip.toFixed(2),o.total.toFixed(2)].join(',')),['Total','',st.n,st.sub.toFixed(2),st.tax.toFixed(2),st.tip.toFixed(2),st.total.toFixed(2)].join(',')];
+      navigator.clipboard.writeText(lines.join('\n')).then(()=>toast('Sales report copied. Paste it into a spreadsheet.'),()=>toast('Copy isn’t allowed here.')); return; }
     case 'txmethod': S.txMethod=b.dataset.v; S.txShow=60; break;
     case 'txmore': S.txShow+=100; break;
     case 'copycsv': { const rows=filteredTx(); const csv=['Date,Check,Table,Server,Method,Subtotal,Tax,Tip,Total,Card fee,Net',...rows.map(x=>[x.at.toISOString(),x.id,x.table,x.server,x.method,x.sub,x.tax,x.tip,x.total,x.fee,x.net].join(','))].join('\n');
@@ -1146,27 +1491,47 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.closest&&el.closest('#checkoutForm')) saveCheckoutDraft();
   if(el.dataset.mf){ const items=menuDoc().items.map(x=>({...x})); const it=items[+el.dataset.i]; if(!it) return; const f=el.dataset.mf;
     if(f==='price'){ const v=parseFloat(el.value.replace(/[^0-9.]/g,'')); if(!Number.isFinite(v)){ el.value=Number(it.price).toFixed(2); toast('Enter a price like 12.50'); return; } if(r2(v)===it.price){ el.value=v.toFixed(2); return; } it.price=r2(v); }
     else { const v=el.value.trim(); if(!v||v===it[f]) { el.value=it[f]; return; } it[f]=v; }
     saveMenu(items); toast(`Saved ${it.name}`); }
   if(el.id==='mCat'){ S.mCat=el.value; render(); }
+  if(el.id==='salesFrom'||el.id==='salesTo'||el.id==='txFrom'||el.id==='txTo'){ if(!parseDay(el.value)) return;
+    const cur=el.id.startsWith('sales')?periodRange(S.salesP||'month'):periodRange(S.txRange);
+    S.cFrom=el.id.endsWith('From')?el.value:isoDay(cur.from); S.cTo=el.id.endsWith('To')?el.value:isoDay(new Date(cur.to-1));
+    if(el.id.startsWith('sales')) S.salesP='custom'; else { S.txRange='custom'; S.txShow=60; } render(); }
   if(el.id==='eRole'){ S.eRole=el.value; render(); }
 });
 document.addEventListener('input',e=>{
   const el=e.target;
+  if(el.closest&&el.closest('#checkoutForm')) saveCheckoutDraft();
   if(el.id==='txQ'){ S.txQ=el.value; S.txShow=60; clearTimeout(window._qt); window._qt=setTimeout(render,250); }
   if(el.id==='mQ'){ S.mQ=el.value; clearTimeout(window._qt); window._qt=setTimeout(render,200); }
   if(el.id==='calcHH'||el.id==='calcCS') updateCalc();
   if(el.id==='pcM'||el.id==='pcV'){ S[el.id==='pcM'?'calcM':'calcV']=+el.value; clearTimeout(window._qt); window._qt=setTimeout(render,60); }
   if(el.id==='eQ'){ S.eQ=el.value; clearTimeout(window._qt); window._qt=setTimeout(render,200); }
   if(el.id==='em_pin'){ el.value=el.value.replace(/\D/g,'').slice(0,4); }
-  if(el.id==='rq_qty'){ const n=Math.max(1,+el.value||1); $('#rq_cost').textContent=`Adds ${money(n*LEASE_PER_HANDHELD)}/month to your lease. New handhelds follow your current agreement end date.`; }
+  if(el.id==='rq_qty'){ const n=Math.max(1,+el.value||1); $('#rq_cost').textContent=`${money(n*HANDHELD_PRICE)} for ${n} handheld${n>1?'s':''}, paid in full or financed, plus ${money(n*SOFTWARE_PER_STATION)}/month software. New handhelds follow your current agreement end date.`; }
 });
 document.addEventListener('submit',e=>{
   e.preventDefault(); const f=e.target; const v=id=>($('#'+id)||{}).value||'';
+  if(f.id==='checkoutForm'){ saveCheckoutDraft(); const c=S.co; const err=m=>{ $('#o_err').textContent=m; };
+    if(!c.biz.trim()) return err('Enter your legal business name.');
+    if(c.name.trim().split(/\s+/).length<2) return err('Enter your first and last name.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) return err('Enter a valid email address.');
+    if(c.phone.replace(/\D/g,'').length<10) return err('Enter a 10-digit phone number.');
+    if(!c.addr.trim()||!c.city.trim()) return err('Enter the shipping address.');
+    if(!/^[A-Za-z]{2}$/.test(c.state.trim())) return err('Enter the 2-letter state, like IL.');
+    if(!/^\d{5}(-\d{4})?$/.test(c.zip.trim())) return err('Enter a 5-digit ZIP code.');
+    if(!c.agree) return err('Check the box to agree to the software subscription.');
+    const lines=cartLines().map(({key,name,price,qty})=>({key,name,price,qty})), n=cartCount();
+    const now=new Date(); const number='ELLA-'+String(now.getFullYear()).slice(2)+String(now.getMonth()+1).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    const order={number,...c,state:c.state.trim().toUpperCase(),lines,total:cartTotal(),stations:n,monthly:n*SOFTWARE_PER_STATION,status:c.pay==='finance'?'financing-pending':'invoice-pending',createdAt:Date.now()};
+    Store.set('orders',uid('o'),order); S.lastOrder=order; CART={}; lsSet('ella-cart',CART); S.co=null; go('checkout/done'); return; }
   if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),handhelds:+v('c_hh')||null,plan:v('c_plan'),station:v('c_station'),createdAt:Date.now()});
     f.innerHTML=`<h3>Thanks, ${esc(v('c_name'))}.</h3><p class="muted">We’ll contact you about ELLA for ${esc(v('c_rest'))} within one business day.</p>`; }
+  if(f.id==='invForm'){ const c={source:'investor',name:v('i_name'),firm:v('i_firm'),email:v('i_email'),phone:v('i_phone'),message:v('i_msg'),accredited:!!$('#i_acc').checked,createdAt:Date.now()}; Store.set('leads',uid('inv'),c); S.invJoined=c; render(); const t=$('#invcontact'); t&&t.scrollIntoView({block:'center'}); }
   if(f.id==='capForm'){ const c={source:'capital',name:v('k_name'),restaurant:v('k_rest'),email:v('k_email'),use:v('k_use'),createdAt:Date.now()}; Store.set('leads',uid('k'),c); S.capJoined=c; render(); const t=$('#capnotify'); t&&t.scrollIntoView({block:'center'}); }
   if(f.id==='applyForm'){ const app={name:v('a_name'),company:v('a_co'),email:v('a_email'),phone:v('a_phone'),area:v('a_area'),background:v('a_exp'),reach:v('a_reach'),note:v('a_note'),status:'pending',createdAt:Date.now()};
     Store.set('applications',uid('p'),app); S.applied=app; render(); window.scrollTo({top:0}); }
