@@ -335,6 +335,22 @@ header.site.over{background:transparent;backdrop-filter:none;border-bottom-color
 header.site.over nav.top a:not(.btn){color:#E6E9EF}
 header.site.over nav.top a.on:not(.btn){color:#fff;background:rgba(255,255,255,.14)}
 header.site{transition:background .25s,border-color .25s}
+
+/* ---- multi-location ---- */
+.locsw{display:grid;gap:4px;margin:10px 0 6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff)}
+.locsw select{width:100%;font-weight:700}
+.locsw.locked b{font-size:15px}
+.cards3{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.sidenav{display:flex;flex-direction:column;gap:4px;min-width:0}
+.portal>*{min-width:0}
+@media (max-width:860px){ .portal .side{flex-direction:column;overflow:visible;gap:6px} .sidenav{flex-direction:row;overflow-x:auto;gap:4px} .side .locsw{margin:0;padding:6px 10px;display:flex;align-items:center;gap:8px}
+  .side .locsw .tiny{display:none} .side .locsw select{flex:1;padding:6px 8px} .side .locsw.locked b::after{content:' · manager view';font-weight:500;color:var(--muted);font-size:13px}
+}
+.chk{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px;cursor:pointer}
+
+.sumcard{border:2px solid color-mix(in srgb,var(--brand,#1F6B66) 35%,var(--line));margin-bottom:8px}
+.sumgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:720px){.sumgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -379,7 +395,7 @@ const fee=(amount)=>r2(amount*RATE.pct/100+RATE.fixed);
 const rateText=()=>`${RATE.pct}% + ${Math.round(RATE.fixed*100)}¢`;
 
 /* =========================== STORE (shared db, or this browser) =========================== */
-const COLS=['menus','applications','leads','requests','employees','punches','orders','payruns'];
+const COLS=['menus','applications','leads','requests','employees','punches','orders','payruns','locations'];
 const Store={mode:'local',db:null,data:{},ls:{},
   init(){ this.data=lsGet('ella-site-v1',{}); COLS.forEach(c=>this.data[c]=this.data[c]||{}); this.connect(); },
   async connect(){
@@ -417,22 +433,40 @@ function route(){ return (location.hash||'#home').slice(1).split('/'); }
 /* =========================== DEMO DATA =========================== */
 const MERCHANT={name:'Caribana Island Bar & Grill',addr:'5203 Old Orchard Rd, Skokie, IL',phone:'224-470-2101',owner:'Owner',
   start:new Date(2026,10,1), handhelds:[
-    {name:'Handheld 1 · Bar',serial:'V3-8K21-4471',status:'online',seen:'just now'},
-    {name:'Handheld 2 · Dining',serial:'V3-8K21-4472',status:'online',seen:'2 min ago'},
-    {name:'Handheld 3 · Dining',serial:'V3-8K21-4473',status:'online',seen:'just now'},
-    {name:'Handheld 4 · Banquet',serial:'V3-8K21-4474',status:'charging',seen:'1 hr ago'}],
+    {name:'Handheld 1 · Bar',serial:'V3-8K21-4471',status:'online',seen:'just now',loc:'skokie'},
+    {name:'Handheld 2 · Dining',serial:'V3-8K21-4472',status:'online',seen:'2 min ago',loc:'skokie'},
+    {name:'Handheld 3 · Dining',serial:'V3-8K21-4473',status:'online',seen:'just now',loc:'skokie'},
+    {name:'Handheld 4 · Banquet',serial:'V3-8K21-4474',status:'charging',seen:'1 hr ago',loc:'skokie'},
+    {name:'Handheld 1 · Bar',serial:'V3-9M04-1180',status:'online',seen:'just now',loc:'evanston'},
+    {name:'Handheld 2 · Dining',serial:'V3-9M04-1181',status:'online',seen:'4 min ago',loc:'evanston'},
+    {name:'Handheld 3 · Patio',serial:'V3-9M04-1182',status:'offline',seen:'yesterday',loc:'evanston'}],
   stations:[]};
 const SERVERS=['Alex','Breana','Marco','Dani','Jordan'];
+/* ---- locations: one owner, several restaurants. The first two are the demo; owners add more on the Locations page. ---- */
+const BASE_LOCS=[
+  {id:'skokie',name:'Skokie',addr:'5203 Old Orchard Rd, Skokie, IL',phone:'(224) 470-2101'},
+  {id:'evanston',name:'Evanston',addr:'1600 Sherman Ave, Evanston, IL',phone:'(847) 555-0142',sample:true}];
+const LOC_SAMPLE={skokie:{seed:2026,scale:1,servers:SERVERS,n:10400},evanston:{seed:4410,scale:.72,servers:['Kia','Luis','Nadia','Theo'],n:50400}};
+function locations(){ return [...BASE_LOCS,...Store.list('locations').filter(l=>!l.removed).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))]; }
+const locName=id=>(locations().find(l=>l.id===id)||{name:'Skokie'}).name;
+const lockedLoc=()=>S.session&&S.session.loc||null;
+function curLoc(){ const l=lockedLoc()||S.loc||lsGet('ella-loc','all'); return l==='all'||locations().some(x=>x.id===l)?l:'all'; }
+const inLoc=x=>curLoc()==='all'||(x.loc||'skokie')===curLoc();
+const pLoc=p=>p.loc||'skokie';
+const empLocs=e=>(e&&Array.isArray(e.locs)&&e.locs.length)?e.locs:['skokie'];
+const devicesAll=()=>MERCHANT.handhelds;
+const devicesHere=()=>MERCHANT.handhelds.filter(inLoc);
 const TABLES=['B1','B2','B4','B6','H1','H3','1','2','3','4','5','6','7','8','9','10','11','12','BQ1','BQ3'];
 let TX=null;
 function transactions(){
   if(TX) return TX;
-  const R=rng(2026), out=[]; const today=new Date(); today.setHours(0,0,0,0); let n=10400;
+  const out=[]; const today=new Date(); today.setHours(0,0,0,0);
   const menu=MENU_SEED.filter(m=>m.price>0);
   const span=Math.round((today-new Date(today.getFullYear(),0,1))/864e5); // sample history starts Jan 1 of this year
+  Object.entries(LOC_SAMPLE).forEach(([loc,cfg])=>{ const R=rng(cfg.seed); let n=cfg.n;
   for(let d=span; d>=0; d--){
     const day=new Date(today); day.setDate(today.getDate()-d); const dow=day.getDay();
-    const count=Math.round((dow===5||dow===6?62:dow===0?50:34)*(0.85+R()*0.3));
+    const count=Math.round((dow===5||dow===6?62:dow===0?50:34)*(0.85+R()*0.3)*cfg.scale);
     for(let i=0;i<count;i++){
       const t=new Date(day); t.setHours(11+Math.floor(R()*11),Math.floor(R()*60));
       if(d===0 && t>new Date()) continue;
@@ -440,11 +474,12 @@ function transactions(){
       sub=r2(sub); const tax=r2(sub*TAX); const x=R(); const method=x<.45?'Tap':x<.8?'Card':'Cash';
       const tip=r2(sub*(method==='Cash'?R()*0.15:0.15+R()*0.07)); const total=r2(sub+tax+tip);
       const f=method==='Cash'?0:fee(total);
-      out.push({id:'#'+(n++),at:t,table:TABLES[Math.floor(R()*TABLES.length)],server:SERVERS[Math.floor(R()*SERVERS.length)],method,sub,tax,tip,total,fee:f,net:r2(total-f)});
+      out.push({id:'#'+(n++),loc,at:t,table:TABLES[Math.floor(R()*TABLES.length)],server:cfg.servers[Math.floor(R()*cfg.servers.length)],method,sub,tax,tip,total,fee:f,net:r2(total-f)});
     }
-  }
+  } });
   TX=out.sort((a,b)=>b.at-a.at); return TX;
 }
+const locTx=()=>transactions().filter(inLoc);
 let PD=null;
 function partnerData(){
   if(PD) return PD;
@@ -472,15 +507,16 @@ function saveMenu(items){ Store.set('menus','caribana',{items,updatedAt:Date.now
 /* ELLA logo (direction D, Listening e). c = {circle, e, wave, w, dot, t, mono} colors (CSS values allowed). */
 function ellaMark(h,c){
   // Direction D "Listening e": a lowercase e in a circle with sound waves, the word ella., and Voice Point Of Sale underneath.
-  const W=308, w=Math.round(h*W/100), f=v=>`style="fill:${v}"`, s=v=>`style="stroke:${v}"`;
+  const W=324, w=Math.round(h*W/100), f=v=>`style="fill:${v}"`, s=v=>`style="stroke:${v}"`;
   const op=c.mono?'1':'0.6';
-  return `<svg class="ella-mark" width="${w}" height="${h}" viewBox="0 0 ${W} 100" role="img" aria-label="ella. Voice Point Of Sale" focusable="false">
+  return `<svg class="ella-mark" width="${w}" height="${h}" viewBox="0 0 ${W} 100" role="img" aria-label="ella™ Voice Point Of Sale" focusable="false">
     <circle cx="50" cy="50" r="46" ${f(c.circle)}/>
     <text x="50" y="69" text-anchor="middle" font-family="'Bricolage Grotesque','Avenir Next',system-ui,sans-serif" font-weight="800" font-size="62" ${f(c.e)}>e</text>
     <path d="M103 34 A22 22 0 0 1 103 66" fill="none" stroke-width="7" stroke-linecap="round" ${s(c.wave)}/>
     <path d="M114 24 A36 36 0 0 1 114 76" fill="none" stroke-width="7" stroke-linecap="round" opacity="${op}" ${s(c.wave)}/>
     <text x="140" y="64" font-family="'Bricolage Grotesque','Avenir Next',system-ui,sans-serif" font-weight="800" font-size="84" letter-spacing="-1.5" textLength="162" lengthAdjust="spacingAndGlyphs" ${f(c.w)}>ella<tspan ${f(c.dot)}>.</tspan></text>
-    <text x="143" y="92" font-family="Figtree,'DM Sans',Inter,system-ui,sans-serif" font-weight="600" font-size="16.5" textLength="158" lengthAdjust="spacing" ${f(c.t)}>Voice Point Of Sale</text></svg>`;
+    <text x="143" y="92" font-family="Figtree,'DM Sans',Inter,system-ui,sans-serif" font-weight="600" font-size="16.5" textLength="158" lengthAdjust="spacing" ${f(c.t)}>Voice Point Of Sale</text>
+    <text x="305" y="30" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="17" ${f(c.w)}>™</text></svg>`;
 }
 const BOOK_URL='https://claude.ai/artifact/B2YafKmgfZhazgkFkZLwFX#book';
 const BOOK_URL_ES=BOOK_URL.replace('#book','#reservar');
@@ -605,7 +641,7 @@ function productCard(kind){
     <ul><li>Sunmi desktop terminal with receipt printer</li><li>Cash drawer that opens automatically on cash payments</li><li>Same menu, floor plan and checks as your handhelds</li><li>Kitchen display and printer routing</li></ul>
     <a class="btn" href="#pricing/contact">Request a quote</a></div>`;
 }
-function footer(){ return `<footer class="site"><div class="wrap"><div>${logo()}<p style="margin-top:10px;max-width:30em">Voice-first point of sale for full-service restaurants. Built and first used at Caribana Island Bar &amp; Grill in Skokie, Illinois.</p><p style="margin-top:8px">Questions? <a href="mailto:support@ellapos.com">support@ellapos.com</a></p></div>
+function footer(){ return `<footer class="site"><div class="wrap"><div>${logo()}<p style="margin-top:10px;max-width:30em">Voice-first point of sale for full-service restaurants. Built and first used at Caribana Island Bar &amp; Grill in Skokie, Illinois.</p><p class="tiny" style="margin-top:6px;max-width:34em">ELLA™, the ELLA logo and Voice Point Of Sale™ are trademarks of ELLA POS.</p><p style="margin-top:8px">Questions? <a href="mailto:support@ellapos.com">support@ellapos.com</a></p></div>
   <div style="display:flex;gap:28px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Product</b><a href="#home">Overview</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="#pricing/contact">Request a demo</a><a href="#cart">Cart</a></div>
   <div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Company</b><a href="#capital">Business Capital</a><a href="#investors">Investors</a><a href="mailto:support@ellapos.com">Contact us</a></div>
   <div style="display:flex;flex-direction:column;gap:6px"><b style="color:var(--ink)">Partners</b><a href="#partners">Reseller program</a><a href="#partners/apply">Apply</a></div>
@@ -848,10 +884,33 @@ function pageCapital(){
 
 /* =========================== INVESTORS PAGE =========================== */
 const DECK_PDF='ELLA-Pitch-Deck.pdf', DECK_SLIDES=13;
-const DECK_TITLES=['ELLA: the POS that listens','The problem','The solution','Bilingual voice ordering','The product','Products','Business model','Business Capital','Market','Go-to-market','Why ELLA wins','Where we are','Team'];
+const DECK_TITLES=['ELLA: the POS that listens','The problem','The solution','Bilingual voice ordering','The product','Products','Business model','Business Capital','Market','Go-to-market','Why ELLA wins','Where we are','Team','The ask'];
 const DECK_IMG=[], DECK_THUMB=[]; // the deck is sent on request, not shown on the site
 const slideSrc=i=>DECK_IMG[i]||`deck/slide-${String(i+1).padStart(2,'0')}.jpg`;
 const thumbSrc=i=>DECK_THUMB[i]||slideSrc(i);
+/* ---- one-page investor summary: name + email, then instant download. The full deck stays request-only. ---- */
+const SUMMARY_PDF='ELLA-POS-Investor-Summary.pdf';
+function summaryCard(){
+  const d=S.sumJoined||lsGet('ella-sum',null);
+  return `<div class="card sumcard"><div class="sumgrid"><div><span class="pill">Instant download · PDF</span><h3 style="margin:10px 0 6px">One-page investor summary</h3>
+      <p class="muted small" style="margin:0">What ELLA is, the business model, traction, the founder and the raise, on one page. Enter your name and email to download it now. For the full deck, use the request form below.</p></div>
+    ${d?`<div><p style="margin:0 0 10px"><b>Thanks, ${esc(String(d.name||'').split(' ')[0])}.</b> Your download should start automatically.</p><button class="btn primary" data-act="sumdl">Download the summary</button></div>`
+    :`<form id="sumForm" class="form" style="padding:0;box-shadow:none;border:0;background:none" novalidate>
+      <label class="f" for="s_name">Your name<input id="s_name" required autocomplete="name"></label>
+      <label class="f" for="s_email">Email<input id="s_email" type="email" required autocomplete="email"></label>
+      <label class="f" for="s_firm"><span>Firm or fund <span class="muted" style="font-weight:500">(optional)</span></span><input id="s_firm" autocomplete="organization"></label>
+      <p id="s_err" class="tiny" style="color:var(--bad);min-height:1em;margin:0"></p>
+      <button class="btn primary" type="submit">Download the summary</button>
+      <p class="tiny muted" style="margin:0">We’ll only use your email to follow up about ELLA.</p></form>`}</div></div>`;
+}
+async function downloadSummary(){
+  if(inArtifactPreview()){ let dl=null; try{ dl=await window.claude.use('downloads'); }catch(e){}
+    if(!dl){ toast('Download isn’t available in this preview. On ellapos.com it downloads right away.'); return; }
+    try{ const r=await fetch(SUMMARY_PDF); if(!r.ok) throw 0; await dl.save({filename:SUMMARY_PDF,data:await r.blob()}); toast('Summary saved'); }
+    catch(e){ if(e&&e.code==='declined') toast('Download cancelled'); else toast('The download didn’t start. Please try again.'); }
+    return; }
+  const a=document.createElement('a'); a.href=SUMMARY_PDF; a.download=SUMMARY_PDF; document.body.appendChild(a); a.click(); a.remove();
+}
 function pageInvestors(){
   const i=Math.min(DECK_SLIDES-1,Math.max(0,S.deckI||0)); const done=S.invJoined;
   return `<section class="hero"><div class="wrap grid">
@@ -866,7 +925,9 @@ function pageInvestors(){
     </div>
   </div></section>
   <section class="band" id="deck"><div class="wrap">
-    <div class="sec-head"><h2>Pitch deck available on request</h2><p>Our full investor deck is shared with qualified investors. Request it below and we’ll email it to you, usually within one business day.</p></div>
+    <div class="sec-head"><h2>Pitch deck available on request</h2><p>Our full investor deck is shared with qualified investors. Request it below and we’ll email it to you, usually within one business day. Prefer email? Write to <a href="mailto:support@ellapos.com?subject=Pitch%20deck%20request%20-%20ELLA%20POS&amp;body=Name%3A%0AFirm%20or%20fund%3A%0APhone%3A%0A">support@ellapos.com</a> with the subject “Pitch deck request.”</p></div>
+    ${summaryCard()}
+    <h3 style="margin:28px 0 12px">What’s in the full deck</h3>
     <div class="decktoc">${DECK_TITLES.map((t,k)=>`<div class="tocitem"><span class="n">${String(k+1).padStart(2,'0')}</span><span>${esc(t)}</span></div>`).join('')}</div>
   </div></section>
   <section style="padding:56px 0"><div class="wrap" style="max-width:760px" id="invcontact">
@@ -939,7 +1000,7 @@ function pageApply(){
 function pageSignin(){
   return `<div class="signin">
     <div style="grid-column:1/-1"><div class="eyebrow">Sign in</div><h2 style="margin-top:8px">Welcome back</h2><p class="muted" style="margin-top:8px">This preview opens demo accounts. Secure sign-in for real accounts comes with the production launch.</p></div>
-    <div class="acct"><span class="pill wave">Merchant</span><h3>Restaurant owners and managers</h3><p class="muted small">Sales and transactions, menu changes and 86’d items, devices and software billing.</p><button class="btn primary" data-act="signin" data-role="merchant">Open demo: Caribana Island Bar &amp; Grill</button></div>
+    <div class="acct"><span class="pill wave">Merchant</span><h3>Restaurant owners and managers</h3><p class="muted small">Sales and transactions, menu changes and 86’d items, devices and software billing.</p><button class="btn primary" data-act="signin" data-role="merchant">Open demo: Caribana (owner, all locations)</button><button class="btn" data-act="signin" data-role="merchant" data-loc="evanston">Open demo: Evanston location manager</button></div>
     <div class="acct"><span class="pill">Partner</span><h3>Resellers</h3><p class="muted small">Your restaurants, processing volume and lead registration.</p><button class="btn dark" data-act="signin" data-role="partner">Open demo partner account</button><a class="small" href="#partners/apply">Not a partner yet? Apply</a></div>
   </div>`;
 }
@@ -957,13 +1018,18 @@ function barChart(vals,labels,fmt,h=180){
 /* =========================== MERCHANT PORTAL =========================== */
 function merchantPortal(tab){
   tab=tab||'overview';
-  const tabs=[['overview','Overview'],['sales','Sales'],['transactions','Transactions'],['menu','Menu'],['employees','Employees'],['timeclock','Time clock'],['payroll','Payroll'],['devices','Devices & billing']];
-  const onNow=employees().filter(e=>e.active!==false&&openPunch(e.id)).length;
-  const md=menuDoc(); const off=md.items.filter(i=>!i.avail).length;
+  const mgr=!!lockedLoc();
+  let tabs=[['overview','Overview'],['sales','Sales'],['transactions','Transactions'],['menu','Menu'],['employees','Employees'],['timeclock','Time clock'],['payroll','Payroll'],['locations','Locations'],['devices','Devices & billing']];
+  if(mgr){ tabs=tabs.filter(([k])=>!['payroll','locations','devices'].includes(k)); if(!tabs.some(([k])=>k===tab)) tab='overview'; }
+  const onNow=employees().filter(e=>e.active!==false&&openPunch(e.id)&&inLoc(openPunch(e.id))).length;
+  const md=menuDoc(); const off=md.items.filter(i=>!itemAvail(i)).length;
+  const L=curLoc(), locs=locations();
+  const switcher=mgr?`<div class="locsw locked"><span class="tiny muted">Location</span><b>${esc(locName(L))}</b><span class="tiny muted">Manager view · this location only</span></div>`
+    :`<label class="locsw" for="locSel"><span class="tiny muted">Location</span><select id="locSel"><option value="all" ${L==='all'?'selected':''}>All locations (${locs.length})</option>${locs.map(l=>`<option value="${esc(l.id)}" ${L===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label>`;
   let body='';
-  if(tab==='overview') body=mOverview(); if(tab==='sales') body=mSales(); if(tab==='transactions') body=mTransactions(); if(tab==='menu') body=mMenu(); if(tab==='devices') body=mDevices(); if(tab==='employees') body=mEmployees(); if(tab==='timeclock') body=mClock(); if(tab==='payroll') body=mPayroll();
-  return `<div class="portal"><aside class="side"><div class="who"><span class="tiny muted">Merchant</span><b>${esc(MERCHANT.name)}</b><span class="tiny muted">${esc(MERCHANT.addr)}</span></div>
-    ${tabs.map(([k,l])=>`<a href="#merchant/${k}" class="${tab===k?'on':''}"><span class="lbl">${ICONS[k]||''}${l}</span>${k==='menu'&&off?`<span class="pill bad">${off} 86’d</span>`:''}${k==='timeclock'&&onNow?`<span class="pill ok">${onNow} on</span>`:''}</a>`).join('')}
+  if(tab==='overview') body=mOverview(); if(tab==='sales') body=mSales(); if(tab==='transactions') body=mTransactions(); if(tab==='menu') body=mMenu(); if(tab==='devices') body=mDevices(); if(tab==='employees') body=mEmployees(); if(tab==='timeclock') body=mClock(); if(tab==='payroll') body=mPayroll(); if(tab==='locations') body=mLocations();
+  return `<div class="portal"><aside class="side"><div class="who"><span class="tiny muted">Merchant</span><b>${esc(MERCHANT.name)}</b><span class="tiny muted">${L==='all'?`${locs.length} locations`:esc((locs.find(l=>l.id===L)||{}).addr||'')}</span></div>${switcher}
+    <nav class="sidenav">${tabs.map(([k,l])=>`<a href="#merchant/${k}" class="${tab===k?'on':''}"><span class="lbl">${ICONS[k]||''}${l}</span>${k==='menu'&&off?`<span class="pill bad">${off} 86’d</span>`:''}${k==='timeclock'&&onNow?`<span class="pill ok">${onNow} on</span>`:''}</a>`).join('')}</nav>
     <div class="spacer"></div><a href="#" class="sideout" data-act="signout">Sign out</a></aside>
     <section class="pmain">${body}</section></div>`;
 }
@@ -998,12 +1064,12 @@ function periodRange(key){
   }
 }
 // Role of whoever rang the check: from the Employees list when it says Server or Bartender, otherwise the sample default.
-const SAMPLE_ROLES={Alex:'Server',Breana:'Server',Marco:'Bartender',Dani:'Server',Jordan:'Bartender'};
+const SAMPLE_ROLES={Alex:'Server',Breana:'Server',Marco:'Bartender',Dani:'Server',Jordan:'Bartender',Kia:'Server',Luis:'Bartender',Nadia:'Server',Theo:'Server'};
 function staffRole(name){ const e=employees().find(x=>x.name.split(' ')[0].toLowerCase()===String(name).toLowerCase());
   return e&&(e.role==='Server'||e.role==='Bartender')?e.role:(SAMPLE_ROLES[name]||'Server'); }
 function byStaff(rows){ const m={}; rows.forEach(x=>{ const o=m[x.server]||(m[x.server]={name:x.server,role:staffRole(x.server),n:0,sub:0,tax:0,tip:0,total:0}); o.n++; o.sub+=x.sub; o.tax+=x.tax; o.tip+=x.tip; o.total+=x.total; });
   return Object.values(m).sort((a,b)=>b.total-a.total); }
-function txBetween(a,b){ return transactions().filter(x=>x.at>=a&&x.at<b); }
+function txBetween(a,b){ return locTx().filter(x=>x.at>=a&&x.at<b); }
 function salesStats(rows){ const s=k=>r2(rows.reduce((t,x)=>t+x[k],0)); const total=s('total');
   return {n:rows.length,total,sub:s('sub'),tax:s('tax'),tip:s('tip'),fee:s('fee'),net:s('net'),avg:rows.length?total/rows.length:0}; }
 function changeTag(cur,pr,label){ if(pr.from<dataStart()) return `<span class="tiny muted">No earlier sales to compare</span>`;
@@ -1028,7 +1094,7 @@ function mSales(){
   const by=(f)=>{ const m={}; rows.forEach(x=>{ const k=f(x); const o=m[k]||(m[k]={n:0,total:0,tip:0}); o.n++; o.total+=x.total; o.tip+=x.tip; }); return Object.entries(m).sort((a,b)=>b[1].total-a[1].total); };
   const methods=by(x=>x.method), servers=by(x=>x.server);
   const today=sod(new Date());
-  return `<div class="phead"><div><h2>Sales</h2><p class="muted small">${esc(P.label)} · ${st.n.toLocaleString()} checks</p></div><span class="demo-banner">Sample transactions</span></div>
+  return `<div class="phead"><div><h2>Sales</h2><p class="muted small">${esc(P.label)} · ${st.n.toLocaleString()} checks · ${curLoc()==='all'?'all locations':esc(locName(curLoc()))}</p></div><span class="demo-banner">Sample transactions</span></div>
     <div class="toolbar">
       <div class="seg wrapseg">${PERIODS.map(([k,l])=>`<button class="${key===k?'on':''}" data-act="salesp" data-v="${k}">${l}</button>`).join('')}</div>
     </div>
@@ -1045,6 +1111,9 @@ function mSales(){
       <div class="tile"><span class="l">Checks</span><span class="v">${st.n.toLocaleString()}</span><span class="tiny muted">avg ${money(st.avg)} per check</span></div>
       <div class="tile"><span class="l">Card fees</span><span class="v">${money(st.fee,st.fee>=10000?0:2)}</span><span class="tiny muted">deposited ${money(st.net,0)}</span></div>
     </div>
+    ${curLoc()==='all'&&locations().length>1?`<div class="card"><h3>By location</h3><div class="tablewrap"><table class="data"><thead><tr><th>Location</th><th class="r">Checks</th><th class="r">Net sales</th><th class="r">Sales tax</th><th class="r">Tips</th><th class="r">Total</th><th class="r">Avg check</th></tr></thead><tbody>
+      ${locations().map(l=>{ const r=salesStats(rows.filter(x=>(x.loc||'skokie')===l.id)); return `<tr><td><b>${esc(l.name)}</b></td><td class="r">${r.n.toLocaleString()}</td><td class="r">${money(r.sub)}</td><td class="r">${money(r.tax)}</td><td class="r">${money(r.tip)}</td><td class="r"><b>${money(r.total)}</b></td><td class="r">${money(r.avg)}</td></tr>`; }).join('')}
+      <tr class="total"><td>All locations</td><td class="r">${st.n.toLocaleString()}</td><td class="r">${money(st.sub)}</td><td class="r">${money(st.tax)}</td><td class="r">${money(st.tip)}</td><td class="r">${money(st.total)}</td><td class="r">${money(st.avg)}</td></tr></tbody></table></div></div>`:''}
     <div class="card"><h3>Sales by ${B.unit}</h3>${st.n?barChart(B.vals,B.labels,v=>k$(v)):'<p class="muted">No sales in this period.</p>'}</div>
     <div style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr)">
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>By employee</h3>
@@ -1060,14 +1129,14 @@ function mSales(){
 }
 
 function mOverview(){
-  const tx=transactions(); const now=new Date(); const today=new Date(); today.setHours(0,0,0,0);
+  const tx=locTx(); const now=new Date(); const today=new Date(); today.setHours(0,0,0,0);
   const sum=(arr,k)=>r2(arr.reduce((t,x)=>t+x[k],0));
   const tToday=tx.filter(x=>x.at>=today); const d7=new Date(today); d7.setDate(d7.getDate()-6); const t7=tx.filter(x=>x.at>=d7);
   const days=[]; for(let i=13;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); const e=new Date(d); e.setDate(e.getDate()+1); days.push({d,v:sum(tx.filter(x=>x.at>=d&&x.at<e),'total')}); }
   const t30=tx.filter(x=>x.at>=new Date(today-29*864e5)); const byMethod=['Tap','Card','Cash'].map(m=>({m,v:sum(t30.filter(x=>x.method===m),'total')})); const all=byMethod.reduce((t,x)=>t+x.v,0);
   const top={}; const R=rng(9); MENU_SEED.filter(m=>m.price>0&&!/^add-/.test(m.id)).forEach(m=>top[m.name]=Math.round(R()*90+(m.cat==='Entrees'?60:m.cat==='Wings'?50:10)));
   const topList=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,6); const topMax=topList[0][1];
-  const lease=MERCHANT.handhelds.length*SOFTWARE_PER_STATION;
+  const lease=devicesAll().length*SOFTWARE_PER_STATION;
   // today vs yesterday at the same time; this week (Mon–today) vs the same days last week
   const between=(a,b)=>tx.filter(x=>x.at>=a&&x.at<b);
   const yStart=new Date(today); yStart.setDate(yStart.getDate()-1);
@@ -1076,11 +1145,11 @@ function mOverview(){
   const tW=tx.filter(x=>x.at>=wk), tLW=between(lwk,lwkSoFar);
   const cmp=(cur,prev,label)=>{ if(!prev) return `<span class="tiny muted">${label}: no sales</span>`; const d=(cur-prev)/prev*100;
     return `<span class="tiny ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% vs ${label}</span>`; };
-  const onNow=employees().filter(e=>e.active!==false&&openPunch(e.id));
-  const hrsToday=employees().reduce((t,e)=>t+hrs(workedMs(e.id,today,new Date(today.getTime()+864e5))),0);
+  const onNow=employees().filter(e=>e.active!==false&&openPunch(e.id)&&inLoc(openPunch(e.id)));
+  const hrsToday=employees().reduce((t,e)=>t+hrs(workedMsAt(e.id,today,new Date(today.getTime()+864e5))),0);
   const greet=now.getHours()<12?'Good morning':now.getHours()<17?'Good afternoon':'Good evening';
   const wkLabel=wk.getTime()===today.getTime()?'Monday, so far':`${wk.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} to today`;
-  return `<div class="phead"><div><span class="tiny muted">${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</span><h2>${greet}</h2></div><span class="demo-banner">Demo account with sample transactions</span></div>
+  return `<div class="phead"><div><span class="tiny muted">${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</span><h2>${greet}</h2><p class="muted small">${curLoc()==='all'?`All ${locations().length} locations combined`:esc(locName(curLoc()))+' only'}</p></div><span class="demo-banner">Demo account with sample transactions</span></div>
     <div class="tiles">
       ${periodTile('today','Sales today',true)}
       ${periodTile('yesterday','Sales yesterday')}
@@ -1091,6 +1160,7 @@ function mOverview(){
       <a class="tile link" href="#merchant/sales" data-act="salesgo" data-p="custom"><span class="l">Custom date range</span><span class="v" style="font-size:20px;margin-top:6px">Pick any dates →</span><span class="tiny muted">Sales, tax, tips and servers for any period</span></a>
       <div class="tile"><span class="l">On the clock now</span><span class="v">${onNow.length}</span><span class="tiny muted">${hrsToday.toFixed(1)} staff hours today</span><a class="tiny" href="#merchant/timeclock">Time clock →</a></div>
     </div>
+    ${curLoc()==='all'&&locations().length>1?locBreakdown():''}
     <div class="cols">
       <div class="card"><h3>Daily sales, last 14 days</h3>${barChart(days.map(x=>x.v),days.map(x=>x.d.getDate()+''),v=>k$(v))}</div>
       <div class="card"><h3>Online reservations</h3>
@@ -1100,26 +1170,61 @@ function mOverview(){
         <div style="display:flex;gap:8px;margin-top:10px"><input readonly value="${BOOK_URL_ES}" class="mono" style="font-size:12px" aria-label="Spanish booking link"><button class="btn sm" data-act="copybookes">Copy Spanish link</button></div>
         <div class="toolbar" style="margin-top:8px"><a class="btn sm" href="${BOOK_URL_ES}" target="_blank" rel="noopener">Abrir en español</a><button class="btn sm" data-act="copybookbtnes">Copy Spanish button</button></div>
         <h3 style="margin-top:20px">Payment mix (30 days)</h3><div class="list">${byMethod.map(x=>`<div class="it" style="display:block"><div style="display:flex;justify-content:space-between"><span>${x.m}</span><b class="num">${money(x.v,0)} · ${Math.round(x.v/all*100)}%</b></div><div class="meter"><i style="width:${x.v/all*100}%"></i></div></div>`).join('')}</div>
-        <h3 style="margin-top:20px">Your plan</h3><div class="list"><div class="it"><span>Software · ${MERCHANT.handhelds.length} stations × $${SOFTWARE_PER_STATION}</span><b class="num">${money(lease)}/mo</b></div><div class="it"><span>Agreement ends</span><b>${endDate().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</b></div></div></div>
+        ${lockedLoc()?'':`<h3 style="margin-top:20px">Your plan</h3><div class="list"><div class="it"><span>Software · ${devicesAll().length} stations × $${SOFTWARE_PER_STATION}${locations().length>1?' · all locations':''}</span><b class="num">${money(lease)}/mo</b></div><div class="it"><span>Agreement ends</span><b>${endDate().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</b></div></div>`}</div>
     </div>
     <div class="cols">
       <div class="card"><h3>Best sellers this month</h3><div class="list">${topList.map(([n,v])=>`<div class="it" style="display:block"><div style="display:flex;justify-content:space-between"><span>${esc(n)}</span><b class="num">${v}</b></div><div class="meter"><i style="width:${v/topMax*100}%"></i></div></div>`).join('')}</div></div>
-      <div class="card"><h3>On the clock now</h3><div class="list">${employees().filter(e=>e.active!==false&&openPunch(e.id)).map(e=>`<div class="it"><span>${esc(e.name)} <span class="tiny muted">${esc(e.role)}</span></span><span class="pill ok"><i></i>since ${tm(openPunch(e.id).in)}</span></div>`).join('')||'<p class="muted small">Nobody is clocked in.</p>'}</div>
+      <div class="card"><h3>On the clock now</h3><div class="list">${employees().filter(e=>e.active!==false&&openPunch(e.id)&&inLoc(openPunch(e.id))).map(e=>`<div class="it"><span>${esc(e.name)} <span class="tiny muted">${esc(e.role)}${curLoc()==='all'&&locations().length>1?' · '+esc(locName(pLoc(openPunch(e.id)))):''}</span></span><span class="pill ok"><i></i>since ${tm(openPunch(e.id).in)}</span></div>`).join('')||'<p class="muted small">Nobody is clocked in.</p>'}</div>
         <div class="toolbar" style="margin-top:12px"><a class="btn sm" href="#merchant/timeclock">Time clock</a><a class="btn sm" href="#merchant/employees">Employees</a></div>
-        <h3 style="margin-top:20px">Handhelds</h3><div class="list">${MERCHANT.handhelds.map(h=>`<div class="it"><span>${esc(h.name)}</span>${statusPill(h.status)}</div>`).join('')}</div><a class="btn sm" style="margin-top:12px" href="#merchant/devices">Manage devices</a></div>
+        <h3 style="margin-top:20px">Handhelds</h3><div class="list">${devicesHere().map(h=>`<div class="it"><span>${esc(h.name)}${curLoc()==='all'&&locations().length>1?` <span class="tiny muted">${esc(locName(h.loc))}</span>`:''}</span>${statusPill(h.status)}</div>`).join('')||'<p class="muted small">No handhelds at this location yet.</p>'}</div>${lockedLoc()?'':'<a class="btn sm" style="margin-top:12px" href="#merchant/devices">Manage devices</a>'}</div>
     </div>`;
 }
+
+/* ---- multi-location ---- */
+function locStats(loc,from,to){ const rows=transactions().filter(x=>(x.loc||'skokie')===loc&&x.at>=from&&x.at<to); return salesStats(rows); }
+function locBreakdown(){
+  const T=periodRange('today'), M=periodRange('month'), locs=locations();
+  const rows=locs.map(l=>({l,t:locStats(l.id,T.from,T.to),m:locStats(l.id,M.from,M.to),dev:devicesAll().filter(h=>h.loc===l.id).length,
+    on:employees().filter(e=>e.active!==false&&openPunch(e.id)&&pLoc(openPunch(e.id))===l.id).length}));
+  const mTot=rows.reduce((t,r)=>t+r.m.total,0)||1;
+  return `<div class="card"><div class="phead" style="margin-bottom:10px"><h3 style="margin:0">By location</h3><span class="tiny muted">Pick a location at the top left to see only that restaurant</span></div>
+    <div class="tablewrap"><table class="data"><thead><tr><th>Location</th><th class="r">Sales today</th><th class="r">This month</th><th>Share of month</th><th class="r">Checks this month</th><th class="r">Avg check</th><th class="r">On the clock</th><th class="r">Handhelds</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td><a href="#merchant/overview" data-act="pickloc" data-v="${esc(r.l.id)}"><b>${esc(r.l.name)}</b></a><br><span class="tiny muted">${esc(r.l.addr||'')}</span></td><td class="r">${money(r.t.total,0)}</td><td class="r"><b>${money(r.m.total,0)}</b></td>
+      <td style="min-width:120px"><div class="meter"><i style="width:${(r.m.total/mTot*100).toFixed(1)}%"></i></div><span class="tiny muted">${Math.round(r.m.total/mTot*100)}%</span></td><td class="r">${r.m.n.toLocaleString()}</td><td class="r">${money(r.m.avg)}</td><td class="r">${r.on}</td><td class="r">${r.dev}</td></tr>`).join('')}
+    <tr class="total"><td>All locations</td><td class="r">${money(rows.reduce((t,r)=>t+r.t.total,0),0)}</td><td class="r">${money(rows.reduce((t,r)=>t+r.m.total,0),0)}</td><td></td><td class="r">${rows.reduce((t,r)=>t+r.m.n,0).toLocaleString()}</td><td></td><td class="r">${rows.reduce((t,r)=>t+r.on,0)}</td><td class="r">${rows.reduce((t,r)=>t+r.dev,0)}</td></tr>
+    </tbody></table></div></div>`;
+}
+function mLocations(){
+  const locs=locations(), M=periodRange('month');
+  return `<div class="phead"><div><h2>Locations</h2><p class="muted small">One login for every restaurant you own. Each location has its own handhelds, staff schedule, menu prices and merchant account.</p></div>
+      <button class="btn primary" data-act="locadd">+ Add a location</button></div>
+    <div class="cards3">${locs.map(l=>{ const st=locStats(l.id,M.from,M.to), dev=devicesAll().filter(h=>h.loc===l.id), staff=employees().filter(e=>e.active!==false&&empLocs(e).includes(l.id));
+      return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h3 style="margin:0">${esc(l.name)}</h3><p class="tiny muted" style="margin:4px 0 0">${esc(l.addr||'')}${l.phone?' · '+esc(l.phone):''}</p></div>${l.sample?'<span class="pill">Sample</span>':l.createdAt?'<span class="pill warn">Setting up</span>':'<span class="pill ok">Live</span>'}</div>
+        <div class="list" style="margin-top:12px"><div class="it"><span>Sales this month</span><b class="num">${money(st.total,0)}</b></div><div class="it"><span>Handhelds</span><b class="num">${dev.length}</b></div><div class="it"><span>Active staff</span><b class="num">${staff.length}</b></div></div>
+        <div class="toolbar" style="margin-top:12px"><button class="btn sm" data-act="pickloc" data-v="${esc(l.id)}">View this location</button>${l.createdAt&&!dev.length?`<button class="btn sm ghost" data-act="locdel" data-id="${esc(l.id)}">Remove</button>`:''}</div></div>`; }).join('')}</div>
+    <div class="card"><h3>How locations work</h3><div class="list">
+      <div class="it"><span><b>Reports</b> · Overview, Sales and Transactions show all locations together or one at a time.</span></div>
+      <div class="it"><span><b>Menu</b> · one menu for every location. Each location can set its own prices and 86 items without changing the others.</span></div>
+      <div class="it"><span><b>Staff</b> · one profile and PIN per person, even if they work at several locations. Hours are tracked by location, and overtime counts every location.</span></div>
+      <div class="it"><span><b>Managers</b> · a location manager signs in and sees only their restaurant. Payroll, billing and other locations stay with the owner.</span></div>
+      <div class="it"><span><b>Payments</b> · each location gets its own merchant account, so deposits and statements stay separate.</span></div>
+      <div class="it"><span><b>Billing</b> · one bill: $${SOFTWARE_PER_STATION} per handheld per month across all locations.</span></div></div></div>`;
+}
+function workedMsAt(empId,from,to,loc){ loc=loc||curLoc(); if(loc==='all') return workedMs(empId,from,to); const now=Date.now();
+  return punchesAll().filter(p=>p.empId===empId&&pLoc(p)===loc).reduce((t,p)=>{ const a=Math.max(p.in,+from), b=Math.min(p.out||now,+to); return t+Math.max(0,b-a); },0); }
+function itemAvail(it,loc){ loc=loc||curLoc(); if(!it.avail) return false; return loc==='all'?true:!(it.off||{})[loc]; }
+function itemPrice(it,loc){ loc=loc||curLoc(); const o=(it.lp||{})[loc]; return loc!=='all'&&Number.isFinite(o)?o:it.price; }
 function statusPill(s){ return s==='online'?`<span class="pill ok"><i></i>Online</span>`:s==='charging'?`<span class="pill warn"><i></i>Charging</span>`:`<span class="pill bad"><i></i>Offline</span>`; }
 function endDate(){ const d=new Date(MERCHANT.start); d.setMonth(d.getMonth()+CONTRACT_MONTHS); d.setDate(d.getDate()-1); return d; }
 function filteredTx(){
-  const tx=transactions(); const P=periodRange(S.txRange);
+  const tx=locTx(); const P=periodRange(S.txRange);
   const q=S.txQ.trim().toLowerCase();
   return tx.filter(x=>x.at>=P.from && x.at<P.to && (S.txMethod==='all'||x.method===S.txMethod) && (!q||[x.id,x.table,x.server].some(v=>String(v).toLowerCase().includes(q))));
 }
 function mTransactions(){
   const rows=filteredTx(); const sum=k=>r2(rows.reduce((t,x)=>t+x[k],0)); const shown=rows.slice(0,S.txShow);
   const dt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-  return `<div class="phead"><div><h2>Transactions</h2><p class="muted small">${esc(periodRange(S.txRange).label)} · ${rows.length} payments · ${money(sum('total'))} collected · ${money(sum('fee'))} in card fees</p></div>
+  return `<div class="phead"><div><h2>Transactions</h2><p class="muted small">${esc(periodRange(S.txRange).label)} · ${curLoc()==='all'?'all locations':esc(locName(curLoc()))} · ${rows.length} payments · ${money(sum('total'))} collected · ${money(sum('fee'))} in card fees</p></div>
       <button class="btn sm" data-act="copycsv">Copy as CSV</button></div>
     <div class="toolbar">
       <div class="seg wrapseg">${[['1','Today'],['7','7 days'],['30','30 days'],['month','Month'],['quarter','Quarter'],['year','Year'],['custom','Custom']].map(([k,l])=>`<button class="${S.txRange===k?'on':''}" data-act="txrange" data-v="${k}">${l}</button>`).join('')}</div>
@@ -1127,32 +1232,35 @@ function mTransactions(){
       <div class="seg">${['all','Tap','Card','Cash'].map(k=>`<button class="${S.txMethod===k?'on':''}" data-act="txmethod" data-v="${k}">${k==='all'?'All methods':k}</button>`).join('')}</div>
       <input id="txQ" placeholder="Search check #, table or server" value="${esc(S.txQ)}" style="min-width:240px">
     </div>
-    <div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Check</th><th>Table</th><th>Server</th><th>Method</th><th class="r">Subtotal</th><th class="r">Tax</th><th class="r">Tip</th><th class="r">Total</th><th class="r">Card fee</th><th class="r">Net</th></tr></thead><tbody>
-      ${shown.map(x=>`<tr><td>${dt(x.at)}</td><td class="mono">${x.id}</td><td>${esc(x.table)}</td><td>${esc(x.server)}</td><td>${x.method==='Cash'?'<span class="pill">Cash</span>':`<span class="pill wave">${x.method}</span>`}</td><td class="r">${money(x.sub)}</td><td class="r">${money(x.tax)}</td><td class="r">${money(x.tip)}</td><td class="r"><b>${money(x.total)}</b></td><td class="r">${x.fee?money(x.fee):'—'}</td><td class="r">${money(x.net)}</td></tr>`).join('')}
-      <tr class="total"><td colspan="5">Total (${rows.length} payments)</td><td class="r">${money(sum('sub'))}</td><td class="r">${money(sum('tax'))}</td><td class="r">${money(sum('tip'))}</td><td class="r">${money(sum('total'))}</td><td class="r">${money(sum('fee'))}</td><td class="r">${money(sum('net'))}</td></tr>
+    <div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Check</th>${curLoc()==='all'&&locations().length>1?'<th>Location</th>':''}<th>Table</th><th>Server</th><th>Method</th><th class="r">Subtotal</th><th class="r">Tax</th><th class="r">Tip</th><th class="r">Total</th><th class="r">Card fee</th><th class="r">Net</th></tr></thead><tbody>
+      ${shown.map(x=>`<tr><td>${dt(x.at)}</td><td class="mono">${x.id}</td>${curLoc()==='all'&&locations().length>1?`<td>${esc(locName(x.loc))}</td>`:''}<td>${esc(x.table)}</td><td>${esc(x.server)}</td><td>${x.method==='Cash'?'<span class="pill">Cash</span>':`<span class="pill wave">${x.method}</span>`}</td><td class="r">${money(x.sub)}</td><td class="r">${money(x.tax)}</td><td class="r">${money(x.tip)}</td><td class="r"><b>${money(x.total)}</b></td><td class="r">${x.fee?money(x.fee):'—'}</td><td class="r">${money(x.net)}</td></tr>`).join('')}
+      <tr class="total"><td colspan="${curLoc()==='all'&&locations().length>1?6:5}">Total (${rows.length} payments)</td><td class="r">${money(sum('sub'))}</td><td class="r">${money(sum('tax'))}</td><td class="r">${money(sum('tip'))}</td><td class="r">${money(sum('total'))}</td><td class="r">${money(sum('fee'))}</td><td class="r">${money(sum('net'))}</td></tr>
     </tbody></table></div>
     ${rows.length>S.txShow?`<button class="btn" data-act="txmore">Show more (${rows.length-S.txShow} left)</button>`:''}`;
 }
 function mMenu(){
   const md=menuDoc(); const items=md.items; const cats=[...new Set(items.map(i=>i.cat))];
   const q=S.mQ.trim().toLowerCase();
-  const rows=items.map((it,idx)=>({it,idx})).filter(({it})=>(S.mCat==='all'||it.cat===S.mCat)&&(S.mShow==='all'||(S.mShow==='off'?!it.avail:it.avail))&&(!q||it.name.toLowerCase().includes(q)));
-  const off=items.filter(i=>!i.avail).length;
+  const L=curLoc(), multi=locations().length>1;
+  const rows=items.map((it,idx)=>({it,idx})).filter(({it})=>(S.mCat==='all'||it.cat===S.mCat)&&(S.mShow==='all'||(S.mShow==='off'?!itemAvail(it):itemAvail(it)))&&(!q||it.name.toLowerCase().includes(q)));
+  const off=items.filter(i=>!itemAvail(i)).length;
+  const locNote=it=>{ if(!multi) return ''; const bits=[]; locations().forEach(l=>{ const o=(it.lp||{})[l.id]; if(Number.isFinite(o)&&o!==it.price) bits.push(`${esc(l.name)} ${money(o)}`); if((it.off||{})[l.id]) bits.push(`86’d in ${esc(l.name)}`); }); return bits.length?`<span class="tiny muted">${bits.join(' · ')}</span>`:''; };
   return `<div class="phead"><div><h2>Menu</h2><p class="muted small">${items.length} items in ${cats.length} sections · ${off?`<b style="color:var(--bad)">${off} unavailable (86’d)</b>`:'everything available'}${md.updatedAt?` · saved ${new Date(md.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}</p></div>
-      <div class="toolbar"><button class="btn sm" data-act="additem">+ Add item</button><button class="btn sm primary" data-act="upload">Upload a menu</button></div></div>
-    <span class="demo-banner">Toggle an item off to 86 it. In the live system, changes reach every ELLA handheld within seconds.</span>
+      ${lockedLoc()?'':`<div class="toolbar"><button class="btn sm" data-act="additem">+ Add item</button><button class="btn sm primary" data-act="upload">Upload a menu</button></div>`}</div>
+    <span class="demo-banner">${multi?(L==='all'?'Editing the menu for <b>all locations</b>. Pick one location at the top left to set its own prices or 86 items there only.':`Editing <b>${esc(locName(L))}</b> only. Price changes and 86’d items here don’t affect other locations.`):'Toggle an item off to 86 it.'} In the live system, changes reach the handhelds within seconds.</span>
     <div class="toolbar">
       <input id="mQ" placeholder="Search items" value="${esc(S.mQ)}" style="min-width:200px">
       <select id="mCat"><option value="all">All sections</option>${cats.map(c=>`<option ${S.mCat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
       <div class="seg">${[['all','All'],['on','Available'],['off','86’d']].map(([k,l])=>`<button class="${S.mShow===k?'on':''}" data-act="mshow" data-v="${k}">${l}</button>`).join('')}</div>
       ${off?`<button class="btn sm ghost" data-act="restoreall">Make all available</button>`:''}
     </div>
-    <div class="tablewrap"><table class="data"><thead><tr><th>Available</th><th>Item</th><th>Section</th><th class="r">Price</th><th></th></tr></thead><tbody>
-      ${rows.map(({it,idx})=>`<tr class="${it.avail?'':'off'}"><td><button class="switch ${it.avail?'on':''}" data-act="avail" data-i="${idx}" aria-label="${it.avail?'Mark unavailable':'Mark available'}: ${esc(it.name)}" aria-pressed="${it.avail}"></button> ${it.avail?'':'<span class="pill bad">86’d</span>'}</td>
+    <div class="tablewrap"><table class="data"><thead><tr><th>Available</th><th>Item</th><th>Section</th><th class="r">Price${multi&&L!=='all'?' here':''}</th>${multi&&L==='all'?'<th>Location changes</th>':''}<th></th></tr></thead><tbody>
+      ${rows.map(({it,idx})=>{ const av=itemAvail(it); return `<tr class="${av?'':'off'}"><td><button class="switch ${av?'on':''}" data-act="avail" data-i="${idx}" aria-label="${av?'Mark unavailable':'Mark available'}: ${esc(it.name)}" aria-pressed="${av}" ${L!=='all'&&!it.avail?'disabled title="86’d at every location. Switch to All locations to change."':''}></button> ${av?'':'<span class="pill bad">86’d</span>'}</td>
         <td style="min-width:220px"><input data-mf="name" data-i="${idx}" value="${esc(it.name)}" aria-label="Item name"></td>
         <td><select data-mf="cat" data-i="${idx}" aria-label="Section">${cats.map(c=>`<option ${it.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></td>
-        <td class="r"><input data-mf="price" data-i="${idx}" value="${Number(it.price).toFixed(2)}" inputmode="decimal" style="width:90px;text-align:right" aria-label="Price"></td>
-        <td><button class="btn sm ghost" data-act="delitem" data-i="${idx}" aria-label="Delete ${esc(it.name)}">Delete</button></td></tr>`).join('')||`<tr><td colspan="5" class="muted">No items match.</td></tr>`}
+        <td class="r"><input data-mf="price" data-i="${idx}" value="${Number(itemPrice(it)).toFixed(2)}" inputmode="decimal" style="width:90px;text-align:right" aria-label="Price">${L!=='all'&&itemPrice(it)!==it.price?`<br><span class="tiny muted">others ${money(it.price)}</span>`:''}</td>
+        ${multi&&L==='all'?`<td>${locNote(it)}</td>`:''}
+        <td>${L==='all'||!multi?`<button class="btn sm ghost" data-act="delitem" data-i="${idx}" aria-label="Delete ${esc(it.name)}">Delete</button>`:(itemPrice(it)!==it.price?`<button class="btn sm ghost" data-act="pricereset" data-i="${idx}">Use main price</button>`:'')}</td></tr>`; }).join('')||`<tr><td colspan="6" class="muted">No items match.</td></tr>`}
     </tbody></table></div>`;
 }
 function mDevices(){
@@ -1167,8 +1275,8 @@ function mDevices(){
       <div class="tile"><span class="l">Agreement</span><span class="v">${Math.min(elapsed+1,CONTRACT_MONTHS)} of ${CONTRACT_MONTHS}</span><span class="tiny muted">months</span></div>
       <div class="tile"><span class="l">Next invoice</span><span class="v">${money(lease)}</span><span class="tiny muted">${new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
     </div>
-    <div class="tablewrap"><table class="data"><thead><tr><th>Device</th><th>Model</th><th>Serial</th><th>Status</th><th>Last seen</th><th class="r">Software</th></tr></thead><tbody>
-      ${hh.map(h=>`<tr><td><b>${esc(h.name)}</b></td><td>Sunmi handheld</td><td class="mono">${h.serial}</td><td>${statusPill(h.status)}</td><td>${h.seen}</td><td class="r">${money(SOFTWARE_PER_STATION)}/mo</td></tr>`).join('')}
+    <div class="tablewrap"><table class="data"><thead><tr><th>Device${locations().length>1?' · location':''}</th><th>Model</th><th>Serial</th><th>Status</th><th>Last seen</th><th class="r">Software</th></tr></thead><tbody>
+      ${hh.map(h=>`<tr><td><b>${esc(h.name)}</b>${locations().length>1?`<br><span class="tiny muted">${esc(locName(h.loc))}</span>`:''}</td><td>Sunmi handheld</td><td class="mono">${h.serial}</td><td>${statusPill(h.status)}</td><td>${h.seen}</td><td class="r">${money(SOFTWARE_PER_STATION)}/mo</td></tr>`).join('')}
     </tbody></table></div>
     ${reqs.length?`<div class="card"><h3>Your requests</h3><div class="list">${reqs.map(r=>`<div class="it"><span>${r.kind==='station'?'Cash Station quote':`${r.qty} more handheld${r.qty>1?'s':''}`}${r.note?` · <span class="muted">${esc(r.note)}</span>`:''}</span><span class="pill warn">Received ${new Date(r.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>`).join('')}</div></div>`:''}
     <div class="card"><h3>Software invoices</h3><div class="list">${invoices.reverse().map(v=>`<div class="it"><span>${v.d.toLocaleDateString('en-US',{month:'long',year:'numeric'})} · ${hh.length} handhelds</span><span class="num">${money(v.amt)} <span class="pill ${v.status==='Paid'?'ok':'warn'}">${v.status}</span></span></div>`).join('')}</div></div>`;
@@ -1184,6 +1292,7 @@ const ICONS={
   employees:ic('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.6c2.9-.4 5.5 1.5 5.5 4.9"/>'),
   timeclock:ic('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'),
   devices:ic('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
+  locations:ic('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
   payroll:ic('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'),
 };
 const ROLES=['Server','Bartender','Host','Busser','Cook','Manager'];
@@ -1202,15 +1311,16 @@ function newPin(){ const used=new Set(employees().map(e=>e.pin)); let p; do{ p=S
 function clockToggle(emp,source){
   const op=openPunch(emp.id);
   if(op){ Store.set('punches',op.id,{...op,out:Date.now()}); toast(`${emp.name.split(' ')[0]} clocked out · ${hm(Date.now()-op.in)} this shift`); }
-  else { Store.set('punches',uid('t'),{empId:emp.id,in:Date.now(),out:null,source:source||'portal'}); toast(`${emp.name.split(' ')[0]} clocked in at ${tm(Date.now())}`); }
+  else { const L=curLoc()!=='all'?curLoc():empLocs(emp)[0]; Store.set('punches',uid('t'),{empId:emp.id,in:Date.now(),out:null,source:source||'portal',loc:L}); toast(`${emp.name.split(' ')[0]} clocked in at ${tm(Date.now())}${locations().length>1?' · '+locName(L):''}`); }
 }
 
 function mEmployees(){
   const all=employees(); const q=(S.eQ||'').trim().toLowerCase();
-  const list=all.filter(e=>(S.eInactive||e.active!==false)&&(!S.eRole||S.eRole==='all'||e.role===S.eRole)&&(!q||[e.name,e.phone,e.email,e.role].some(v=>String(v||'').toLowerCase().includes(q))));
-  const active=all.filter(e=>e.active!==false); const ws=weekStart(); const we=new Date(ws); we.setDate(we.getDate()+7);
-  const onNow=active.filter(e=>openPunch(e.id)); const weekH=active.reduce((t,e)=>t+hrs(workedMs(e.id,ws,we)),0);
-  const labor=active.reduce((t,e)=>t+(+e.wage||0)*hrs(workedMs(e.id,ws,we)),0);
+  const L=curLoc(), multi=locations().length>1;
+  const list=all.filter(e=>(L==='all'||empLocs(e).includes(L))&&(S.eInactive||e.active!==false)&&(!S.eRole||S.eRole==='all'||e.role===S.eRole)&&(!q||[e.name,e.phone,e.email,e.role].some(v=>String(v||'').toLowerCase().includes(q))));
+  const active=all.filter(e=>e.active!==false&&(L==='all'||empLocs(e).includes(L))); const ws=weekStart(); const we=new Date(ws); we.setDate(we.getDate()+7);
+  const onNow=active.filter(e=>openPunch(e.id)&&inLoc(openPunch(e.id))); const weekH=active.reduce((t,e)=>t+hrs(workedMsAt(e.id,ws,we)),0);
+  const labor=active.reduce((t,e)=>t+(+e.wage||0)*hrs(workedMsAt(e.id,ws,we)),0);
   return `<div class="phead"><div><h2>Employees</h2><p class="muted small">${active.length} active${all.length-active.length?` · ${all.length-active.length} inactive`:''}. Each employee clocks in with their own 4-digit PIN.</p></div>
       <button class="btn primary" data-act="empadd">${ICONS.employees.replace('<svg','<svg width="18" height="18"')} Add employee</button></div>
     <div class="tiles">
@@ -1224,21 +1334,24 @@ function mEmployees(){
       <select id="eRole"><option value="all">All roles</option>${ROLES.map(r=>`<option ${S.eRole===r?'selected':''}>${r}</option>`).join('')}</select>
       <button class="btn sm ${S.eInactive?'dark':''}" data-act="einactive">${S.eInactive?'Hide inactive':'Show inactive'}</button>
     </div>
-    <div class="tablewrap"><table class="data"><thead><tr><th>Employee</th><th>Role</th><th>Contact</th><th>PIN</th><th>Status</th><th class="r">This week</th><th></th></tr></thead><tbody>
+    <div class="tablewrap"><table class="data"><thead><tr><th>Employee</th><th>Role</th>${multi?'<th>Works at</th>':''}<th>Contact</th><th>PIN</th><th>Status</th><th class="r">This week${multi&&L!=='all'?' here':''}</th><th></th></tr></thead><tbody>
       ${list.map(e=>{ const op=openPunch(e.id); const inactive=e.active===false; return `<tr class="${inactive?'off':''}">
         <td><div class="who-cell"><span class="avatar">${esc(initials(e.name))}</span><b>${esc(e.name)}</b></div></td>
         <td>${esc(e.role)}</td>
+        ${multi?`<td class="small">${empLocs(e).map(x=>esc(locName(x))).join(', ')}</td>`:''}
         <td class="small"><a href="tel:${esc(String(e.phone).replace(/\D/g,''))}">${esc(e.phone)}</a><br><a class="muted" href="mailto:${esc(e.email)}">${esc(e.email)}</a></td>
         <td class="mono">${S.showPin===e.id?esc(e.pin):'••••'} <button class="btn sm ghost" style="padding:2px 6px" data-act="showpin" data-id="${e.id}" aria-label="${S.showPin===e.id?'Hide':'Show'} PIN for ${esc(e.name)}">${S.showPin===e.id?'Hide':'Show'}</button></td>
-        <td>${inactive?'<span class="pill">Inactive</span>':op?`<span class="pill ok"><i></i>In since ${tm(op.in)}</span>`:'<span class="pill">Off</span>'}</td>
-        <td class="r">${hm(workedMs(e.id,ws,we))}</td>
+        <td>${inactive?'<span class="pill">Inactive</span>':op?`<span class="pill ok"><i></i>In since ${tm(op.in)}${multi?' · '+esc(locName(pLoc(op))):''}</span>`:'<span class="pill">Off</span>'}</td>
+        <td class="r">${hm(workedMsAt(e.id,ws,we))}</td>
         <td><div class="toolbar" style="flex-wrap:nowrap">${inactive?'':`<button class="btn sm ${op?'':'primary'}" data-act="eclock" data-id="${e.id}">${op?'Clock out':'Clock in'}</button>`}<button class="btn sm" data-act="eedit" data-id="${e.id}">Edit</button></div></td></tr>`; }).join('')||`<tr><td colspan="7" class="muted">${all.length?'No employees match.':'No employees yet. Add your first one.'}</td></tr>`}
     </tbody></table></div>
+    ${all.length?'':'<div class="toolbar"><button class="btn" data-act="paysample">Try it with sample staff</button></div>'}
     <p class="tiny muted">Employees clock in and out on the Time clock screen with their PIN. Deactivate people who leave instead of deleting them, so their past hours stay on your timesheets.</p>`;
 }
 
 function mClock(){
-  const active=employees().filter(e=>e.active!==false); const onNow=active.map(e=>({e,p:openPunch(e.id)})).filter(x=>x.p);
+  const L=curLoc(), multi=locations().length>1;
+  const active=employees().filter(e=>e.active!==false&&(L==='all'||empLocs(e).includes(L))); const onNow=active.map(e=>({e,p:openPunch(e.id)})).filter(x=>x.p&&inLoc(x.p));
   const k=S.kiosk||{pin:''}; const emp=k.empId?employees().find(e=>e.id===k.empId):null;
   const pad=`<div class="clockface" id="clockface">${new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</div>
     <div class="muted small" style="text-align:center;margin-bottom:10px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div>`;
@@ -1257,10 +1370,10 @@ function mClock(){
 
   const off=S.tsWeek||0; const ws=weekStart(off); const days=[...Array(7)].map((_,i)=>{ const d=new Date(ws); d.setDate(d.getDate()+i); return d; });
   const we=new Date(ws); we.setDate(we.getDate()+7);
-  const staff=employees().filter(e=>e.active!==false||workedMs(e.id,ws,we)>0);
-  const rows=staff.map(e=>{ const per=days.map(d=>{ const n=new Date(d); n.setDate(n.getDate()+1); return workedMs(e.id,d,n); }); const tot=per.reduce((a,b)=>a+b,0); return {e,per,tot}; });
+  const staff=employees().filter(e=>(L==='all'?(e.active!==false):(e.active!==false&&empLocs(e).includes(L)))||workedMsAt(e.id,ws,we)>0);
+  const rows=staff.map(e=>{ const per=days.map(d=>{ const n=new Date(d); n.setDate(n.getDate()+1); return workedMsAt(e.id,d,n); }); const tot=per.reduce((a,b)=>a+b,0); return {e,per,tot,all:workedMs(e.id,ws,we)}; });
   const ps=S.tsOpen?punchesAll().filter(p=>p.empId===S.tsOpen&&p.in<+we&&(p.out||Date.now())>+ws).sort((a,b)=>a.in-b.in):[];
-  return `<div class="phead"><div><h2>Time clock</h2><p class="muted small">Employees clock in and out here with their PIN. Use it on the Cash Station or any tablet by the kitchen.</p></div><span class="demo-banner">In the live system, servers can also clock in from their ELLA handheld.</span></div>
+  return `<div class="phead"><div><h2>Time clock${multi&&L!=='all'?' · '+esc(locName(L)):''}</h2><p class="muted small">${multi?(L==='all'?'Showing every location. Pick a location at the top left before using the keypad, so punches land at the right restaurant. ':`Punches on this keypad are recorded at ${esc(locName(L))}. `):''}Employees clock in and out here with their PIN. Use it on the Cash Station or any tablet by the kitchen.</p></div><span class="demo-banner">In the live system, servers can also clock in from their ELLA handheld.</span></div>
     <div class="cols">
       <div class="card" style="padding:24px">${kiosk}</div>
       <div class="card"><h3>On the clock now (${onNow.length})</h3><div class="list">${onNow.map(({e,p})=>`<div class="it" style="align-items:center"><span class="who-cell"><span class="avatar">${esc(initials(e.name))}</span><span><b>${esc(e.name)}</b><br><span class="tiny muted">${esc(e.role)} · in at ${tm(p.in)}</span></span></span><span style="text-align:right"><b class="num">${hm(Date.now()-p.in)}</b><br><button class="btn sm ghost" style="padding:2px 6px" data-act="eclock" data-id="${e.id}">Clock out</button></span></div>`).join('')||'<p class="muted small">Nobody is clocked in.</p>'}</div>
@@ -1269,7 +1382,7 @@ function mClock(){
     <div class="card"><div class="phead" style="margin-bottom:12px"><h3 style="margin:0">Timesheet · week of ${ws.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</h3>
       <div class="toolbar"><div class="seg"><button class="${off===0?'on':''}" data-act="tsweek" data-v="0">This week</button><button class="${off===1?'on':''}" data-act="tsweek" data-v="1">Last week</button></div><button class="btn sm" data-act="tscsv">Copy as CSV</button><a class="btn sm primary" href="#merchant/payroll">Payroll export</a></div></div>
       <div class="tablewrap"><table class="data ts"><thead><tr><th>Employee</th>${days.map(d=>`<th class="r">${d.toLocaleDateString('en-US',{weekday:'short'})} ${d.getDate()}</th>`).join('')}<th class="r">Total</th><th></th></tr></thead><tbody>
-        ${rows.map(({e,per,tot})=>`<tr><td><b>${esc(e.name)}</b> <span class="tiny muted">${esc(e.role)}</span></td>${per.map(ms=>`<td class="r day ${ms?'has':''}">${ms?hrs(ms).toFixed(2):'—'}</td>`).join('')}<td class="r"><b>${hrs(tot).toFixed(2)}</b>${hrs(tot)>40?' <span class="pill warn">OT</span>':''}</td><td><button class="btn sm ghost" data-act="tsopen" data-id="${e.id}">${S.tsOpen===e.id?'Hide punches':'Punches'}</button></td></tr>
+        ${rows.map(({e,per,tot,all})=>`<tr><td><b>${esc(e.name)}</b> <span class="tiny muted">${esc(e.role)}</span></td>${per.map(ms=>`<td class="r day ${ms?'has':''}">${ms?hrs(ms).toFixed(2):'—'}</td>`).join('')}<td class="r"><b>${hrs(tot).toFixed(2)}</b>${all-tot>60000?`<br><span class="tiny muted">${hrs(all).toFixed(1)} all locations</span>`:''}${hrs(all)>40?' <span class="pill warn">OT</span>':''}</td><td><button class="btn sm ghost" data-act="tsopen" data-id="${e.id}">${S.tsOpen===e.id?'Hide punches':'Punches'}</button></td></tr>
           ${S.tsOpen===e.id?`<tr><td colspan="10" style="background:var(--sunk);white-space:normal"><div class="list">${ps.map(p=>`<div class="it"><span>${dshort(p.in)} · ${tm(p.in)} – ${p.out?tm(p.out):'<b>still clocked in</b>'}${p.edited?' <span class="pill warn">edited</span>':''}</span><span class="num">${hm((p.out||Date.now())-p.in)} <button class="btn sm ghost" style="padding:2px 8px" data-act="pedit" data-id="${p.id}">Edit</button></span></div>`).join('')||'<span class="muted small">No punches this week.</span>'}
             <div style="margin-top:8px"><button class="btn sm" data-act="padd" data-id="${e.id}">+ Add missed shift</button></div></div></td></tr>`:''}`).join('')||'<tr><td colspan="10" class="muted">No hours this week.</td></tr>'}
         <tr class="total"><td>Total</td>${days.map((_,i)=>`<td class="r">${hrs(rows.reduce((t,r)=>t+r.per[i],0)).toFixed(2)}</td>`).join('')}<td class="r">${hrs(rows.reduce((t,r)=>t+r.tot,0)).toFixed(2)}</td><td></td></tr>
@@ -1308,13 +1421,14 @@ function hoursSplit(empId,from,to){
   return {reg:r2(reg),ot:r2(ot)};
 }
 function payrollRows(from,to){
-  const tx=txBetween(from,to); const now=Date.now();
+  const tx=transactions().filter(x=>x.at>=from&&x.at<to); const now=Date.now(); // payroll covers every location: one employer, one payroll
   return employees().filter(e=>e.active!==false||workedMs(e.id,from,to)>0).map(e=>{
     const first=e.name.split(' ')[0].toLowerCase(); const mine=tx.filter(x=>String(x.server).toLowerCase()===first);
     const card=r2(mine.filter(x=>x.method!=='Cash').reduce((t,x)=>t+x.tip,0)), cash=r2(mine.filter(x=>x.method==='Cash').reduce((t,x)=>t+x.tip,0));
     const {reg,ot}=hoursSplit(e.id,from,to); const w=+e.wage||0;
     const ps=punchesAll().filter(p=>p.empId===e.id&&p.in<+to&&(p.out||now)>+from);
-    return {e,reg,ot,wage:w,regPay:r2(reg*w),otPay:r2(ot*w*1.5),gross:r2(reg*w+ot*w*1.5),card,cash,tips:r2(card+cash),checks:mine.length,
+    const byLoc=locations().map(l=>[l.name,hrs(workedMsAt(e.id,from,to,l.id))]).filter(x=>x[1]>0.005);
+    return {e,byLoc,reg,ot,wage:w,regPay:r2(reg*w),otPay:r2(ot*w*1.5),gross:r2(reg*w+ot*w*1.5),card,cash,tips:r2(card+cash),checks:mine.length,
       edited:ps.filter(p=>p.edited).length, open:ps.some(p=>!p.out)};
   }).filter(r=>r.reg+r.ot>0||r.tips>0).sort((a,b)=>a.e.name.localeCompare(b.e.name));
 }
@@ -1325,9 +1439,9 @@ function payrollCSV(kind,R,rows){
     head=['Employee ID','Last name','First name','Period start','Period end','Regular hours','Overtime hours','Paycheck tips (card)','Cash tips (declared)'];
     body=rows.map(r=>{ const parts=r.e.name.split(' '); return [r.e.payId||'',parts.slice(1).join(' '),parts[0],ps,pe,f(r.reg),f(r.ot),f(r.card),f(r.cash)]; });
   } else {
-    head=['Employee','Employee ID','Role','Period start','Period end','Regular hours','Overtime hours','Total hours','Hourly wage','Regular pay','Overtime pay','Gross wages','Card tips','Cash tips','Total tips','Checks','Edited punches'];
-    body=rows.map(r=>[r.e.name,r.e.payId||'',r.e.role,ps,pe,f(r.reg),f(r.ot),f(r.reg+r.ot),r.wage?f(r.wage):'',r.wage?f(r.regPay):'',r.wage?f(r.otPay):'',r.wage?f(r.gross):'',f(r.card),f(r.cash),f(r.tips),r.checks,r.edited]);
-    const T=k=>rows.reduce((t,r)=>t+r[k],0); body.push(['Total','','',ps,pe,f(T('reg')),f(T('ot')),f(T('reg')+T('ot')),'',f(T('regPay')),f(T('otPay')),f(T('gross')),f(T('card')),f(T('cash')),f(T('tips')),T('checks'),T('edited')]);
+    head=['Employee','Employee ID','Role','Locations','Period start','Period end','Regular hours','Overtime hours','Total hours','Hourly wage','Regular pay','Overtime pay','Gross wages','Card tips','Cash tips','Total tips','Checks','Edited punches'];
+    body=rows.map(r=>[r.e.name,r.e.payId||'',r.e.role,r.byLoc.map(([n,h])=>`${n} ${h.toFixed(2)}`).join('; '),ps,pe,f(r.reg),f(r.ot),f(r.reg+r.ot),r.wage?f(r.wage):'',r.wage?f(r.regPay):'',r.wage?f(r.otPay):'',r.wage?f(r.gross):'',f(r.card),f(r.cash),f(r.tips),r.checks,r.edited]);
+    const T=k=>rows.reduce((t,r)=>t+r[k],0); body.push(['Total','','','',ps,pe,f(T('reg')),f(T('ot')),f(T('reg')+T('ot')),'',f(T('regPay')),f(T('otPay')),f(T('gross')),f(T('card')),f(T('cash')),f(T('tips')),T('checks'),T('edited')]);
   }
   return [head,...body].map(r=>r.map(q).join(',')).join('\r\n');
 }
@@ -1339,13 +1453,14 @@ async function downloadText(name,text){
   catch(e){ return false; }
 }
 function seedPayrollSample(){ // demo only: staff who match the sample checks, with 3 weeks of shifts
-  const R=rng(911), people=[['Alex Rivera','Server',9,'000101'],['Breana Thompson','Server',9,'000102'],['Dani Okafor','Server',9,'000103'],['Marco Delgado','Bartender',9,'000104'],['Jordan Baptiste','Bartender',9,'000105'],['Kemar Lewis','Cook',19.50,'000106']];
+  const R=rng(911), people=[['Alex Rivera','Server',9,'000101',['skokie']],['Breana Thompson','Server',9,'000102',['skokie']],['Dani Okafor','Server',9,'000103',['skokie']],['Marco Delgado','Bartender',9,'000104',['skokie']],['Jordan Baptiste','Bartender',9,'000105',['skokie']],['Kemar Lewis','Cook',19.50,'000106',['skokie','evanston']],
+    ['Kia Moreno','Server',9,'000107',['evanston']],['Luis Ortega','Bartender',9,'000108',['evanston']],['Nadia Haddad','Server',9,'000109',['evanston']],['Theo Grant','Server',9,'000110',['evanston']]];
   const used=new Set(employees().map(e=>e.pin));
-  people.forEach(([name,role,wage,payId],i)=>{ if(employees().some(e=>e.name===name)) return; let pin; do{ pin=String(1000+Math.floor(R()*9000)); }while(used.has(pin)); used.add(pin);
-    const id='e_s'+i, first=name.split(' ')[0].toLowerCase(); Store.set('employees',id,{name,role,wage,payId,pin,phone:`(847) 555-01${String(10+i)}`,email:`${first}@example.com`,active:true,createdAt:Date.now()});
+  people.forEach(([name,role,wage,payId,locs],i)=>{ if(employees().some(e=>e.name===name)) return; let pin; do{ pin=String(1000+Math.floor(R()*9000)); }while(used.has(pin)); used.add(pin);
+    const id='e_s'+i, first=name.split(' ')[0].toLowerCase(); Store.set('employees',id,{name,role,wage,payId,locs,pin,phone:`(847) 555-01${String(10+i)}`,email:`${first}@example.com`,active:true,createdAt:Date.now()});
     const start=weekStart(2); for(let d=0; d<21; d++){ const day=new Date(start.getTime()+d*DAY); if(day>new Date()) break; const dow=day.getDay(); const works=(i+d)%7!==0&&(dow===5||dow===6||R()<0.7); if(!works) continue;
       const tin=new Date(day); tin.setHours(i===5?10:(R()<.5?11:16),Math.floor(R()*20)); const len=(i===5?9.2:6+R()*3)*3600000; const tout=+tin+len;
-      if(tout>Date.now()) continue; Store.set('punches','t_s'+i+'_'+d,{empId:id,in:+tin,out:tout,source:'sample'}); } });
+      if(tout>Date.now()) continue; Store.set('punches','t_s'+i+'_'+d,{empId:id,in:+tin,out:tout,source:'sample',loc:locs.length>1?(dow===5||dow===6?'evanston':'skokie'):locs[0]}); } });
 }
 function mPayroll(){
   if(!employees().length) return `<div class="phead"><div><h2>Payroll export</h2><p class="muted small">Hours from the time clock and tips from each server’s checks, ready for ADP, Gusto, Paychex or your accountant.</p></div></div>
@@ -1382,15 +1497,16 @@ function mPayroll(){
     <div class="card"><div class="phead" style="margin-bottom:10px"><h3 style="margin:0">By employee</h3>
       <div class="toolbar"><button class="btn sm primary" data-act="paydl" data-k="import">Download payroll file</button><button class="btn sm" data-act="paydl" data-k="detail">Download detailed report</button><button class="btn sm ghost" data-act="paycopy">Copy</button>
         <button class="btn sm ${sent&&!changedSince?'':'dark'}" data-act="paysent">${sent&&!changedSince?'Marked as sent ✓':'Mark as sent to payroll'}</button></div></div>
-      <div class="tablewrap"><table class="data"><thead><tr><th>Employee</th><th>Payroll ID</th><th class="r">Regular hrs</th><th class="r">OT hrs</th><th class="r">Wage</th><th class="r">Gross wages</th><th class="r">Card tips</th><th class="r">Cash tips</th><th class="r">Checks</th></tr></thead><tbody>
+      <div class="tablewrap"><table class="data"><thead><tr><th>Employee</th>${locations().length>1?'<th>Hours by location</th>':''}<th>Payroll ID</th><th class="r">Regular hrs</th><th class="r">OT hrs</th><th class="r">Wage</th><th class="r">Gross wages</th><th class="r">Card tips</th><th class="r">Cash tips</th><th class="r">Checks</th></tr></thead><tbody>
         ${rows.map(r=>`<tr><td><b>${esc(r.e.name)}</b> <span class="tiny muted">${esc(r.e.role)}</span>${r.open?' <span class="pill warn">clocked in</span>':''}${r.edited?` <span class="pill warn">${r.edited} edited</span>`:''}</td>
-          <td class="mono small">${r.e.payId?esc(r.e.payId):'<span class="muted">—</span>'}</td><td class="r">${r.reg.toFixed(2)}</td><td class="r">${r.ot?`<b>${r.ot.toFixed(2)}</b>`:'0.00'}</td>
-          <td class="r">${r.wage?money(r.wage):'<span class="muted">—</span>'}</td><td class="r">${r.wage?money(r.gross):'<span class="muted">—</span>'}</td><td class="r">${money(r.card)}</td><td class="r">${money(r.cash)}</td><td class="r">${r.checks}</td></tr>`).join('')||'<tr><td colspan="9" class="muted">No hours or tips in this pay period.</td></tr>'}
-        ${rows.length?`<tr class="total"><td>Total</td><td></td><td class="r">${T('reg').toFixed(2)}</td><td class="r">${T('ot').toFixed(2)}</td><td></td><td class="r">${money(T('gross'))}</td><td class="r">${money(T('card'))}</td><td class="r">${money(T('cash'))}</td><td class="r">${rows.reduce((t,r)=>t+r.checks,0)}</td></tr>`:''}
+          ${locations().length>1?`<td class="small">${r.byLoc.map(([n,h])=>`${esc(n)} ${h.toFixed(1)}`).join('<br>')||'—'}</td>`:''}<td class="mono small">${r.e.payId?esc(r.e.payId):'<span class="muted">—</span>'}</td><td class="r">${r.reg.toFixed(2)}</td><td class="r">${r.ot?`<b>${r.ot.toFixed(2)}</b>`:'0.00'}</td>
+          <td class="r">${r.wage?money(r.wage):'<span class="muted">—</span>'}</td><td class="r">${r.wage?money(r.gross):'<span class="muted">—</span>'}</td><td class="r">${money(r.card)}</td><td class="r">${money(r.cash)}</td><td class="r">${r.checks}</td></tr>`).join('')||'<tr><td colspan="10" class="muted">No hours or tips in this pay period.</td></tr>'}
+        ${rows.length?`<tr class="total"><td>Total</td>${locations().length>1?'<td></td>':''}<td></td><td class="r">${T('reg').toFixed(2)}</td><td class="r">${T('ot').toFixed(2)}</td><td></td><td class="r">${money(T('gross'))}</td><td class="r">${money(T('card'))}</td><td class="r">${money(T('cash'))}</td><td class="r">${rows.reduce((t,r)=>t+r.checks,0)}</td></tr>`:''}
       </tbody></table></div>
       <div class="small muted" style="margin-top:10px;display:grid;gap:4px">
         <span><b>Payroll file:</b> one row per employee with payroll ID, name, regular and overtime hours, card tips and cash tips. Upload it to your provider’s hours import (ADP, Gusto and Paychex all take a CSV). The first time, they’ll match the columns once.</span>
         <span><b>Detailed report:</b> everything above plus wages and pay, for your accountant or your records.</span>
+        ${locations().length>1?'<span><b>All locations:</b> payroll always covers every location. Hours at each restaurant are added up, so overtime counts every location someone worked.</span>':''}
         <span>Overtime is hours over 40 in a Monday–Sunday week. Card tips go on the paycheck; cash tips are reported so payroll can withhold taxes on them. Tip credit, tip pooling and break rules are set up in your payroll provider.</span></div></div>
     ${runs.length?`<div class="card"><h3>Sent to payroll</h3><div class="list">${runs.slice(0,8).map(x=>`<div class="it"><span><b>${esc(pLabel(new Date(x.from),new Date(x.to)))}</b><br><span class="tiny muted">Marked sent ${new Date(x.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${x.by?' by '+esc(x.by):''}</span></span><span class="num" style="text-align:right">${Number(x.hours).toFixed(1)} hrs<br><span class="tiny muted">${money(x.tips,0)} tips</span></span></div>`).join('')}</div></div>`:''}`;
 }
@@ -1477,6 +1593,13 @@ function renderModal(){
       ${modal.kind==='station'?'<p class="muted small">We’ll send a quote for a countertop Sunmi register with ELLA installed.</p>':`<label class="f" for="rq_qty">How many?<input id="rq_qty" type="number" min="1" max="20" value="1"></label><p class="muted small" id="rq_cost">${money(HANDHELD_PRICE)} per handheld, paid in full or financed, plus ${money(SOFTWARE_PER_STATION)}/month software. New handhelds follow your current agreement end date.</p>`}
       <label class="f" for="rq_note">Note (optional)<input id="rq_note" placeholder="${modal.kind==='station'?'e.g. for the host stand':'e.g. for the patio'}"></label>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-act="closemodal">Cancel</button><button class="btn primary" type="submit">Send request</button></div></form>`;
+  if(modal.type==='loc'){ h=`<h3>Add a location</h3><form id="locForm" style="display:grid;gap:12px" novalidate>
+      <label class="f" for="lo_name">Location name <span class="h">what your staff call it, e.g. Evanston or Downtown</span><input id="lo_name" autocomplete="off" required></label>
+      <label class="f" for="lo_addr">Street address<input id="lo_addr" autocomplete="off" placeholder="123 Main St, City, IL" required></label>
+      <label class="f" for="lo_phone">Phone <span class="h">optional</span><input id="lo_phone" type="tel" inputmode="tel" placeholder="(847) 555-0100"></label>
+      <p class="tiny muted">The new location starts with your current menu and no handhelds. We’ll set up its merchant account and ship its handhelds after you request them under Devices &amp; billing.</p>
+      <p id="lo_err" class="tiny" style="color:var(--bad);min-height:1em"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-act="closemodal">Cancel</button><button class="btn primary" type="submit">Add location</button></div></form>`; }
   if(modal.type==='emp'){ const e=modal.id?employees().find(x=>x.id===modal.id):null; const d=e||{name:'',phone:'',email:'',role:'Server',pin:modal.pin,wage:'',payId:''};
     h=`<h3>${e?'Edit employee':'Add an employee'}</h3><form id="empForm" style="display:grid;gap:12px" novalidate>
       <label class="f" for="em_name">Full name<input id="em_name" value="${esc(d.name)}" autocomplete="off" required></label>
@@ -1487,6 +1610,7 @@ function renderModal(){
         <label class="f" for="em_role">Role<select id="em_role">${ROLES.map(r=>`<option ${d.role===r?'selected':''}>${r}</option>`).join('')}</select></label>
         <label class="f" for="em_pin">Clock-in PIN<input id="em_pin" inputmode="numeric" maxlength="4" value="${esc(d.pin)}" class="mono"></label>
         <label class="f" for="em_wage">Hourly wage <span class="h">optional</span><input id="em_wage" inputmode="decimal" value="${d.wage?Number(d.wage).toFixed(2):''}" placeholder="$"></label></div>
+      ${locations().length>1?`<fieldset class="f" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Works at</legend><div class="toolbar">${locations().map(l=>{ const on=e?empLocs(e).includes(l.id):(curLoc()==='all'?l.id==='skokie':curLoc()===l.id); return `<label class="chk"><input type="checkbox" name="em_loc" value="${esc(l.id)}" ${on?'checked':''} ${lockedLoc()&&l.id!==lockedLoc()?'disabled':''}> ${esc(l.name)}</label>`; }).join('')}</div></fieldset>`:''}
       <label class="f" for="em_pid">Payroll employee ID <span class="h">optional · their ID in ADP, Gusto or Paychex, so the payroll file matches</span><input id="em_pid" value="${esc(d.payId||'')}" autocomplete="off" placeholder="e.g. 000123"></label>
       <p class="tiny muted">Give the employee their PIN. They use it to clock in and out.</p>
       <p id="em_err" class="tiny" style="color:var(--bad);min-height:1em"></p>
@@ -1611,7 +1735,8 @@ document.addEventListener('click',e=>{
       const tmp=document.createElement('div'); tmp.innerHTML=pageInvestors(); const cur=$('.deckview'), nx=tmp.querySelector('.deckview');
       if(cur&&nx){ cur.replaceWith(nx); const f=$(`.deckview [data-act="${a}"]`)||$('.deckview .thumbs .on'); f&&!f.disabled&&f.focus({preventScroll:true}); } else render();
       return; }
-    case 'signin': S.session={role:b.dataset.role,...(S.applied&&b.dataset.role==='partner'?{name:S.applied.name,company:S.applied.company}:{})}; lsSet('ella-session',S.session); go(b.dataset.role); return;
+    case 'sumdl': downloadSummary(); return;
+    case 'signin': S.session={role:b.dataset.role,...(b.dataset.loc?{loc:b.dataset.loc,name:locName(b.dataset.loc)+' manager'}:{}),...(S.applied&&b.dataset.role==='partner'?{name:S.applied.name,company:S.applied.company}:{})}; lsSet('ella-session',S.session); go(b.dataset.role); return;
     case 'signout': S.session=null; lsSet('ella-session',null); go('home'); toast('Signed out'); return;
     case 'txrange': S.txRange=b.dataset.v; S.txShow=60; break;
     case 'salesgo': S.salesP=b.dataset.p; go('merchant/sales'); return;
@@ -1630,8 +1755,14 @@ document.addEventListener('click',e=>{
     case 'copycsv': { const rows=filteredTx(); const csv=['Date,Check,Table,Server,Method,Subtotal,Tax,Tip,Total,Card fee,Net',...rows.map(x=>[x.at.toISOString(),x.id,x.table,x.server,x.method,x.sub,x.tax,x.tip,x.total,x.fee,x.net].join(','))].join('\n');
       navigator.clipboard.writeText(csv).then(()=>toast(`Copied ${rows.length} rows. Paste into a spreadsheet.`),()=>toast('Copy isn’t allowed here.')); return; }
     case 'mshow': S.mShow=b.dataset.v; break;
-    case 'avail': { const items=md(); const it=items[+b.dataset.i]; it.avail=!it.avail; saveMenu(items); toast(it.avail?`${it.name} is available again`:`${it.name} marked 86’d`); break; }
-    case 'restoreall': { const items=md(); items.forEach(i=>i.avail=true); saveMenu(items); toast('Everything is available'); break; }
+    case 'avail': { const items=md(); const it=items[+b.dataset.i]; const L=curLoc();
+      if(L==='all'||locations().length<2){ it.avail=!it.avail; saveMenu(items); toast(it.avail?`${it.name} is available again`:`${it.name} marked 86’d${locations().length>1?' at every location':''}`); break; }
+      it.off={...(it.off||{})}; if(it.off[L]) delete it.off[L]; else it.off[L]=true; saveMenu(items); toast(it.off[L]?`${it.name} 86’d in ${locName(L)}`:`${it.name} is available again in ${locName(L)}`); break; }
+    case 'restoreall': { const items=md(); const L=curLoc(); items.forEach(i=>{ if(L==='all'){ i.avail=true; i.off={}; } else if(i.off) delete i.off[L]; }); saveMenu(items); toast(L==='all'?'Everything is available at every location':`Everything is available in ${locName(L)}`); break; }
+    case 'pricereset': { const items=md(); const it=items[+b.dataset.i]; const L=curLoc(); if(it.lp){ it.lp={...it.lp}; delete it.lp[L]; } saveMenu(items); toast(`${it.name} uses the main price in ${locName(L)}`); break; }
+    case 'pickloc': S.loc=b.dataset.v; lsSet('ella-loc',S.loc); if(route()[1]==='locations') location.hash='#merchant/overview'; break;
+    case 'locadd': modal={type:'loc'}; break;
+    case 'locdel': { const l=Store.get('locations',b.dataset.id); if(l){ const {id:_x,...rest}=l; Store.set('locations',b.dataset.id,{...rest,removed:true}); if(S.loc===b.dataset.id){ S.loc='all'; lsSet('ella-loc','all'); } toast(`${l.name} removed`); } break; }
     case 'delitem': { const items=md(); const it=items[+b.dataset.i]; if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Tap to confirm'; b.classList.remove('ghost'); setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=''; b.textContent='Delete'; b.classList.add('ghost'); } },3000); return; }
       items.splice(+b.dataset.i,1); saveMenu(items); toast(`Deleted ${it.name}`); break; }
     case 'additem': modal={type:'additem'}; renderModal(); setTimeout(()=>$('#ai_name')&&$('#ai_name').focus(),0); return;
@@ -1662,7 +1793,7 @@ document.addEventListener('click',e=>{
       if(p&&Store.db){ Store.db.collection('punches').doc(p.id).delete().catch(()=>toast('Could not delete.')); } const d={...Store.data.punches}; delete d[b.dataset.id]; Store.data.punches=d; if(Store.mode!=='db') lsSet('ella-site-v1',Store.data);
       modal=null; toast('Punch deleted'); break; }
     case 'paypick': S.payPick=b.dataset.v; break;
-    case 'paysample': seedPayrollSample(); toast('Added 6 sample employees with 3 weeks of shifts'); break;
+    case 'paysample': seedPayrollSample(); toast(`Added ${locations().length>1?10:6} sample employees with 3 weeks of shifts`); break;
     case 'paydl': case 'paycopy': { const R=payRange(), rows=payrollRows(R.from,R.to); if(!rows.length){ toast('No hours or tips in this pay period'); return; }
       const kind=b.dataset.k||'import', csv=payrollCSV(kind,R,rows), name=`ELLA-${kind==='import'?'payroll':'payroll-detail'}-${isoDay(R.from)}-to-${isoDay(new Date(R.to-DAY))}.csv`;
       if(b.dataset.act==='paydl'){ downloadText(name,csv).then(ok=>{ if(ok===true) toast(`Saved ${name}`); else if(ok==='declined') toast('Download cancelled');
@@ -1690,10 +1821,13 @@ document.addEventListener('change',e=>{
   if(el.id==='c_rev'){ const n=parseFloat(el.value.replace(/[^0-9.]/g,'')); if(Number.isFinite(n)&&n>0) el.value='$'+Math.round(n).toLocaleString('en-US'); }
   if(el.closest&&el.closest('#checkoutForm')) saveCheckoutDraft();
   if(el.dataset.mf){ const items=menuDoc().items.map(x=>({...x})); const it=items[+el.dataset.i]; if(!it) return; const f=el.dataset.mf;
-    if(f==='price'){ const v=parseFloat(el.value.replace(/[^0-9.]/g,'')); if(!Number.isFinite(v)){ el.value=Number(it.price).toFixed(2); toast('Enter a price like 12.50'); return; } if(r2(v)===it.price){ el.value=v.toFixed(2); return; } it.price=r2(v); }
+    if(f==='price'){ const L=curLoc(), cur=itemPrice(it); const v=parseFloat(el.value.replace(/[^0-9.]/g,'')); if(!Number.isFinite(v)){ el.value=Number(cur).toFixed(2); toast('Enter a price like 12.50'); return; } if(r2(v)===cur){ el.value=v.toFixed(2); return; }
+      if(L!=='all'&&locations().length>1){ it.lp={...(it.lp||{})}; if(r2(v)===it.price) delete it.lp[L]; else it.lp[L]=r2(v); saveMenu(items); toast(`${it.name}: ${money(r2(v))} in ${locName(L)}`); render(); return; }
+      it.price=r2(v); }
     else { const v=el.value.trim(); if(!v||v===it[f]) { el.value=it[f]; return; } it[f]=v; }
     saveMenu(items); toast(`Saved ${it.name}`); }
   if(el.id==='mCat'){ S.mCat=el.value; render(); }
+  if(el.id==='locSel'){ S.loc=el.value; lsSet('ella-loc',S.loc); S.kiosk={pin:''}; toast(el.value==='all'?'Showing all locations':`Showing ${locName(el.value)}`); render(); }
   if(el.id==='salesFrom'||el.id==='salesTo'||el.id==='txFrom'||el.id==='txTo'){ if(!parseDay(el.value)) return;
     const cur=el.id.startsWith('sales')?periodRange(S.salesP||'month'):periodRange(S.txRange);
     S.cFrom=el.id.endsWith('From')?el.value:isoDay(cur.from); S.cTo=el.id.endsWith('To')?el.value:isoDay(new Date(cur.to-1));
@@ -1735,6 +1869,12 @@ document.addEventListener('submit',e=>{
   if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),city:v('c_city'),state:v('c_state'),revenue:v('c_rev'),handhelds:+v('c_hh')||null,register:v('c_station'),createdAt:Date.now()});
     emailForm(`Demo request · ${v('c_rest')} · ${v('c_city')}, ${v('c_state')}`,{'Form':'Request a demo','Name':v('c_name'),'Restaurant':v('c_rest'),'Email':v('c_email'),'Phone':v('c_phone'),'Town or city':v('c_city'),'State':v('c_state'),'Monthly revenue':v('c_rev'),'Handhelds needed':v('c_hh'),'Needs a register':v('c_station')},v('c_email'));
     f.innerHTML=`<h3>Thanks, ${esc(v('c_name'))}.</h3><p class="muted">We’ll contact you about ELLA for ${esc(v('c_rest'))} within one business day.</p>`; }
+  if(f.id==='sumForm'){ const name=v('s_name').trim(), email=v('s_email').trim(), firm=v('s_firm').trim();
+    if(name.length<2) return $('#s_err').textContent='Please enter your name.';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return $('#s_err').textContent='Please enter a valid email address.';
+    const c={source:'investor-summary',name,email,firm,createdAt:Date.now()}; Store.set('leads',uid('sum'),c);
+    emailForm(`Investor summary downloaded · ${name}${firm?' · '+firm:''}`,{'Form':'Investors · one-page summary download','Name':name,'Firm':firm,'Email':email,'Next step':'Follow up and offer the full pitch deck or a call.'},email);
+    S.sumJoined={name,email}; lsSet('ella-sum',S.sumJoined); render(); downloadSummary(); return; }
   if(f.id==='invForm'){ const c={source:'investor',name:v('i_name'),firm:v('i_firm'),email:v('i_email'),phone:v('i_phone'),message:v('i_msg'),accredited:!!$('#i_acc').checked,wantsCall:!!($('#i_call')||{}).checked,createdAt:Date.now()}; Store.set('leads',uid('inv'),c);
     emailForm(`Pitch deck request · ${c.name}${c.firm?' · '+c.firm:''}`,{'Form':'Investors · request the pitch deck','Name':c.name,'Firm':c.firm,'Email':c.email,'Phone':c.phone,'Accredited investor':c.accredited?'Yes':'No','Wants a call':c.wantsCall?'Yes':'No','Message':c.message,'Next step':'Review, then email them the deck (ELLA-Pitch-Deck.pdf)'},c.email); S.invJoined=c; render(); const t=$('#invcontact'); t&&t.scrollIntoView({block:'center'}); }
   if(f.id==='capForm'){ const c={source:'capital',name:v('k_name'),restaurant:v('k_rest'),email:v('k_email'),use:v('k_use'),createdAt:Date.now()}; Store.set('leads',uid('k'),c);
@@ -1748,6 +1888,12 @@ document.addEventListener('submit',e=>{
     toast(`${v('l_rest')} registered to ${partnerCode()}`); go('partner/merchants'); }
   if(f.id==='addItemForm'){ const p=parseFloat(v('ai_price').replace(/[^0-9.]/g,'')); if(!Number.isFinite(p)){ toast('Enter a price like 12.50'); return; }
     const items=menuDoc().items.map(x=>({...x})); items.push({id:uid('m'),cat:v('ai_cat').trim()||'Menu',name:v('ai_name').trim(),price:r2(p),sides:0,avail:true}); saveMenu(items); modal=null; toast(`Added ${v('ai_name')}`); render(); }
+  if(f.id==='locForm'){ const name=v('lo_name').trim(), addr=v('lo_addr').trim(), ph=v('lo_phone').replace(/\D/g,'');
+    if(name.length<2) return $('#lo_err').textContent='Enter a location name.';
+    if(locations().some(l=>l.name.toLowerCase()===name.toLowerCase())) return $('#lo_err').textContent='You already have a location with that name.';
+    if(addr.length<6) return $('#lo_err').textContent='Enter the street address.';
+    const id='loc_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)+'_'+Date.now().toString(36).slice(-4);
+    Store.set('locations',id,{name,addr,phone:ph?fmtPhone(ph):'',createdAt:Date.now()}); modal=null; toast(`${name} added`); render(); return; }
   if(f.id==='empForm'){ const err=m=>{ $('#em_err').textContent=m; };
     const name=v('em_name').trim().replace(/\s+/g,' '), phoneD=v('em_phone').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''), email=v('em_email').trim(), pin=v('em_pin').trim(), wage=v('em_wage').replace(/[^0-9.]/g,'');
     if(name.split(' ').length<2) return err('Enter first and last name.');
@@ -1757,7 +1903,10 @@ document.addEventListener('submit',e=>{
     const clash=employees().find(x=>x.id!==modal.id&&x.active!==false&&x.pin===pin); if(clash) return err(`${clash.name} already uses that PIN. Pick another.`);
     const dupe=employees().find(x=>x.id!==modal.id&&x.email.toLowerCase()===email.toLowerCase()); if(dupe) return err(`${dupe.name} already has that email.`);
     const id=modal.id||uid('e'); const prev=employees().find(x=>x.id===id)||{createdAt:Date.now(),active:true};
-    Store.set('employees',id,{...prev,name,phone:fmtPhone(phoneD),email,role:v('em_role'),pin,wage:wage?r2(+wage):null,payId:v('em_pid').trim()});
+    const boxes=[...f.querySelectorAll('input[name=em_loc]')]; let locs=boxes.length?boxes.filter(x=>x.checked).map(x=>x.value):empLocs(prev);
+    if(lockedLoc()&&prev.locs){ locs=[...new Set([...empLocs(prev).filter(x=>x!==lockedLoc()),...(locs.includes(lockedLoc())?[lockedLoc()]:[])])]; }
+    if(!locs.length) return err('Pick at least one location this person works at.');
+    Store.set('employees',id,{...prev,name,phone:fmtPhone(phoneD),email,role:v('em_role'),pin,wage:wage?r2(+wage):null,payId:v('em_pid').trim(),locs});
     toast(modal.id?`Saved ${name}`:`${name} added · PIN ${pin}`); modal=null; render(); }
   if(f.id==='punchForm'){ const tin=new Date(v('pu_in')).getTime(); const tout=v('pu_out')?new Date(v('pu_out')).getTime():null;
     if(!Number.isFinite(tin)){ $('#pu_err').textContent='Enter a clock-in time.'; return; }
