@@ -365,15 +365,17 @@ const SOFTWARE_PER_STATION = 20;        // $ per station per month for ELLA soft
 const HANDHELD_PRICE = 399;             // $ one-time purchase price per handheld
 const GO_PRICE = 199;                   // ELLA Go one-time purchase price
 const DRAWER_PRICE = 90;                // cash register (cash drawer), one time, no software fee
+const RECEIPT_PRINTER_PRICE = 299;      // shared Star TSP143IV receipt printer (Wi-Fi/LAN/Bluetooth), one time, no software fee. Update when the distributor quote is in
 const CONTRACT_MONTHS = 12;             // software agreement term, months
 // Equipment financing partner (e.g. Clicklease). Leave applyUrl empty until the partner approves ELLA as a seller;
 // checkout then promises to email the application link instead of linking to it.
 const FINANCE = { partner: '', applyUrl: '' };
 // What can go in the cart. The Cash Station stays quote-only until its price is set.
 const SHOP = [
-  { key:'handheld', name:'ELLA Pro',      note:'Voice-ordering handheld · Sunmi V3 PLUS · built-in printer', price: HANDHELD_PRICE },
+  { key:'handheld', name:'ELLA Pro',      note:'Voice-ordering handheld · Sunmi V3 PLUS or M3', price: HANDHELD_PRICE },
   { key:'go',       name:'ELLA Go',       note:'Payments-only handheld · 58mm printer',          price: GO_PRICE },
-  { key:'drawer',   name:'Cash register', note:'Cash drawer that opens on cash payments · no software fee', price: DRAWER_PRICE, software:false } ];
+  { key:'drawer',   name:'Cash register', note:'Cash drawer that opens on cash payments · no software fee', price: DRAWER_PRICE, software:false },
+  { key:'printer',  name:'Star receipt printer', note:'Shared receipt printer for the server station · Star TSP143IV · no software fee', price: RECEIPT_PRINTER_PRICE, software:false } ];
 const RATE = { pct: 2.68, fixed: 0.15 };// standard card rate, used only for portal demo figures. Not shown on public pages: rates are set per merchant after approval
 const PARTNER_SHARE = 0.50;             // reseller share of per-transaction fees (hardware and software excluded)
 const TAX = 0.1225;                     // demo merchant tax (Skokie: 10.25% + 2%)
@@ -535,13 +537,14 @@ function renderHeader(){
 
 /* =========================== PUBLIC PAGES =========================== */
 const HERO_SCENES=[
-  {lang:'English', said:'Two jerk chicken dinners with mac and cheese and plantains, extra spicy, an oxtail with no onions… and a lemonade, no ice.'},
-  {lang:'Español', said:'Dos cenas de pollo jerk con macarrones con queso y maduros, muy picante, un rabo de res sin cebolla… y una limonada sin hielo.'}];
+  {lang:'English', said:'A ribeye, medium rare, with mashed potatoes and creamed spinach, the fried chicken with collard greens and cornbread, the shrimp scampi with no onions… and a sweet tea, no ice.'},
+  {lang:'Español', said:'Un ribeye medio rojo con puré de papas y espinacas a la crema, el pollo frito con berza y pan de maíz, los camarones scampi sin cebolla… y un té dulce sin hielo.'}];
 let heroScene=0, heroRun=0;
 const HERO_LINES=[
   ['TABLE 12 · DINING ROOM',{big:1}],['Server: Breana        7:42 PM',{}],['------------------------------',{}],
-  ['2 x JERK CHICKEN DINNER',{b:1}],['    side: mac & cheese',{}],['    side: sweet plantains',{}],['    >> EXTRA SPICY',{red:1}],
-  ['1 x OXTAIL DINNER PLATE   S3',{b:1}],['    >> NO ONIONS',{red:1}],['1 x LEMONADE',{b:1}],['    >> NO ICE',{red:1}]];
+  ['1 x RIBEYE (16 OZ)        S1',{b:1}],['    >> MEDIUM RARE',{red:1}],['    side: mashed potatoes',{}],['    side: creamed spinach',{}],
+  ['1 x FRIED CHICKEN (3 PC)  S2',{b:1}],['    side: collard greens',{}],['    side: cornbread',{}],
+  ['1 x SHRIMP SCAMPI         S3',{b:1}],['    >> NO ONIONS',{red:1}],['1 x SWEET TEA',{b:1}],['    >> NO ICE',{red:1}]];
 // Home page background video. Put hero.mp4 (and hero.jpg, its still frame) next to index.html.
 // If the file is missing, the hero falls back to a dark brand background automatically.
 const HERO_VIDEO = { src:'', poster:'' }; // set src/poster when licensed HD wide-shot clips are ready
@@ -591,7 +594,7 @@ function pageHome(){
          ['03 · KITCHEN','Tickets go to the right station','Food prints in the kitchen and drinks print at the bar. Allergies and “no onions” print in red on impact printers that survive the heat.'],
          ['04 · FLOOR','Your floor plan, live','Bar, dining room, banquet hall. Servers tap tables on a map that shows open checks and food that’s ready.'],
          ['05 · SPLIT','Split any way the table wants','Separate checks by seat or by name, shared appetizers divided evenly, and food and alcohol on separate receipts for per diem travelers.'],
-         ['06 · MENU','86 an item from anywhere','Update prices, upload a new menu or mark the oxtail unavailable from the merchant portal on your phone.'],
+         ['06 · MENU','86 an item from anywhere','Update prices, upload a new menu or mark the prime rib sold out from the merchant portal on your phone.'],
          ['07 · BOOK','Reservations, built in','Guests book from your website in a few taps. Hosts see tonight’s list, hold tables on the floor plan and seat parties straight into a check.'],
          ['08 · STAFF','Employees and time clock','Add staff with their cell and email. Everyone clocks in with a PIN, and weekly timesheets are ready for payroll.']]
         .map(([k,h,p])=>`<div class="feature"><span class="k">${k}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}
@@ -658,6 +661,7 @@ function pagePricing(sub){
       <tr><td><b>ELLA Pro</b></td><td><b>$${HANDHELD_PRICE}</b><span class="muted"> one time</span></td><td class="muted">Sunmi handheld with ELLA installed. Your restaurant owns it. Pay in full or finance it at checkout. Add handhelds any time from your portal. <a href="#" data-act="addcart" data-key="handheld">Add to cart</a></td></tr>
       <tr><td><b>ELLA Cash Station</b></td><td><b>Quote</b></td><td class="muted">Desktop terminal for the host stand, bar or takeout counter. Desktop solutions are quoted per location. <a href="#pricing/contact">Request a quote</a></td></tr>
       <tr><td><b>Cash register</b></td><td><b>$${DRAWER_PRICE}</b><span class="muted"> one time</span></td><td class="muted">Cash drawer that opens on cash payments. No monthly software fee. <a href="#" data-act="addcart" data-key="drawer">Add to cart</a></td></tr>
+      <tr><td><b>Star receipt printer</b></td><td><b>$${RECEIPT_PRINTER_PRICE}</b><span class="muted"> one time</span></td><td class="muted">One shared printer at the server station. Every ELLA Pro M3 in the restaurant prints guest receipts to it over Wi-Fi. No monthly software fee. <a href="#" data-act="addcart" data-key="printer">Add to cart</a></td></tr>
       <tr><td><b>ELLA Go</b></td><td><b>$${GO_PRICE}</b><span class="muted"> one time</span></td><td class="muted">Payments-only handheld with a receipt printer for shops, salons and food trucks. Pay in full or finance it at checkout. <a href="#" data-act="addcart" data-key="go">Add to cart</a></td></tr>
       <tr><td><b>ELLA software</b></td><td><b>$${SOFTWARE_PER_STATION}</b><span class="muted"> / month per station</span></td><td class="muted">A station is any device running ELLA: a handheld, a cash station or ELLA Go. Billing starts when the device is activated, on a ${CONTRACT_MONTHS}-month agreement. Includes every feature and update.</td></tr>
       <tr><td><b>Card payments</b></td><td><b>Competitive rates</b><span class="muted"> based on approval</span></td><td class="muted">Tap, chip and swipe. Your rate is set when your account is approved, based on your business type and sales volume. Cash payments have no fee. Deposits land in your bank account.</td></tr>
@@ -672,9 +676,9 @@ function pagePricing(sub){
 const PRODUCTS=[
   {key:'handheld',name:'ELLA Pro',tag:'For restaurants',status:null,
    head:'Hears the order, prints the ticket, takes the payment.',
-   blurb:'Our flagship device for servers. A dual-microphone array picks up the guest’s order in a noisy dining room, in English or Spanish, and the built-in printer hands over the receipt at the table.',
+   blurb:'Our flagship device for servers. Dual microphones pick up the guest’s order in a noisy dining room, in English or Spanish. Choose the V3 PLUS model to print receipts at the table, or the lighter M3 model, which sends receipts to a shared Star printer at the server station or by text and email.',
    price:`<b>$${HANDHELD_PRICE}</b><span class="muted">one time · plus $${SOFTWARE_PER_STATION}/month software</span>`,
-   specs:[['Voice ordering','English and Spanish, dual noise-reducing microphones'],['Printer','Built-in 80mm receipt and ticket printer'],['Payments','Tap to pay: contactless cards and phone wallets'],['Screen','6.75" HD+ touchscreen'],['Connectivity','Wi-Fi and 4G LTE'],['System','Android 14 (Sunmi V3 PLUS)']],
+   specs:[['Voice ordering','English and Spanish, dual noise-reducing microphones'],['Models','Sunmi V3 PLUS or Sunmi M3'],['Printer','V3 PLUS: built-in printer for receipts at the table. M3: prints to a shared Star receipt printer'],['Receipts','Printed, or sent by text or email'],['Payments','Tap to pay: contactless cards and phone wallets'],['Screen','6.75" HD+ touchscreen'],['Connectivity','Wi-Fi and 4G LTE']],
    cta:'<button class="btn primary" data-act="addcart" data-key="handheld">Add to cart</button> <a class="btn" href="#pricing/contact">Request a demo</a>'},
   {key:'station',name:'ELLA Cash Station',tag:'For the counter, bar and host stand',status:null,
    head:'A full register with a cash drawer that opens itself.',
@@ -724,7 +728,8 @@ function pageProducts(){
   <section style="padding:48px 0"><div class="wrap">
     <div class="sec-head"><h2>Add-ons</h2></div>
     <div class="steps">
-      <div class="step"><span class="n">PRINT</span><h3>Kitchen printer</h3><p class="muted">80mm network printer for the kitchen or bar. ELLA routes each item to the right station automatically.</p></div>
+      <div class="step"><span class="n">RECEIPTS</span><h3>Star receipt printer · $${RECEIPT_PRINTER_PRICE}</h3><p class="muted">One shared Star TSP143IV at the server station. ELLA Pro M3 handhelds send guest receipts to it over Wi-Fi, so servers don’t carry a printer.</p><button class="btn sm primary" style="margin-top:10px" data-act="addcart" data-key="printer">Add to cart</button></div>
+      <div class="step"><span class="n">PRINT</span><h3>Kitchen printer</h3><p class="muted">Star mC-Print3, splash-resistant, for the kitchen or bar. ELLA routes each item to the right station automatically.</p></div>
       <div class="step"><span class="n">CASH</span><h3>Cash register · $${DRAWER_PRICE}</h3><p class="muted">Cash drawer that opens on cash payments. Connects to the cash station or a kitchen printer. No software fee.</p><button class="btn sm primary" style="margin-top:10px" data-act="addcart" data-key="drawer">Add to cart</button></div>
       <div class="step"><span class="n">CHARGE</span><h3>Charging dock</h3><p class="muted">Keep handhelds charged and ready between shifts.</p></div>
     </div>
@@ -736,7 +741,8 @@ function pageProducts(){
 
 /* =========================== CART & CHECKOUT =========================== */
 const drawerArt=()=>`<svg viewBox="0 0 220 160" aria-hidden="true"><rect x="40" y="60" width="140" height="60" rx="8" fill="#17191F"/><rect x="52" y="74" width="116" height="10" rx="3" fill="#3A3F4B"/><rect x="92" y="98" width="36" height="8" rx="4" fill="#F0A12E"/></svg>`;
-const shopArt=k=>k==='go'?goArt():k==='drawer'?drawerArt():deviceArt('handheld');
+function printerArt(){ return `<svg viewBox="0 0 220 160" width="220" height="160" aria-hidden="true"><rect x="52" y="58" width="116" height="74" rx="14" fill="var(--ink)"/><rect x="74" y="44" width="72" height="22" rx="4" fill="var(--surface)" stroke="var(--line)"/><path d="M82 50h56M82 57h40" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><rect x="66" y="72" width="88" height="6" rx="3" fill="#2E323D"/><circle cx="146" cy="112" r="5" fill="var(--accent)"/><text x="68" y="117" font-family="Arial" font-weight="700" font-size="12" fill="#C3C9D2">STAR</text></svg>`; }
+const shopArt=k=>k==='go'?goArt():k==='drawer'?drawerArt():k==='printer'?printerArt():deviceArt('handheld');
 function orderSummary(editable){
   const lines=cartLines(), n=stationCount();
   return `<div class="card summary"><h3>Order summary</h3>
@@ -790,6 +796,7 @@ function pageCheckout(sub){
         <label class="f" for="o_addr">Street address<input id="o_addr" required value="${val('addr')}" autocomplete="street-address"></label>
         <div class="two"><label class="f" for="o_city">City<input id="o_city" required value="${val('city')}" autocomplete="address-level2"></label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="f" for="o_state">State<input id="o_state" required maxlength="2" value="${val('state')}" autocomplete="address-level1" placeholder="IL"></label><label class="f" for="o_zip">ZIP<input id="o_zip" required inputmode="numeric" maxlength="10" value="${val('zip')}" autocomplete="postal-code"></label></div></div>
+        ${(CART.handheld||0)>0?`<label class="f" for="o_model">ELLA Pro model<select id="o_model">${[['','Help me choose'],['V3 PLUS','Sunmi V3 PLUS · prints receipts at the table'],['M3','Sunmi M3 · lighter, prints to a shared Star printer']].map(([k,l])=>`<option value="${k}" ${(c.model||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="h">Not sure? We’ll recommend one on the setup call. The M3 needs one shared Star receipt printer per restaurant.</span></label>`:''}
         <h3 style="margin-top:6px">How do you want to pay for the devices?</h3>
         <div class="paychoice" role="radiogroup" aria-label="Payment option">
           <label><input type="radio" name="o_pay" value="full" ${c.pay!=='finance'?'checked':''}><span><b>Pay in full · ${money(cartTotal())}</b><span class="small muted">We email a secure payment link with your invoice, including shipping and sales tax. Devices ship once it’s paid.</span></span></label>
@@ -1718,7 +1725,7 @@ async function emailForm(subject,fields,replyTo){
 }
 /* =========================== EVENTS =========================== */
 function saveCheckoutDraft(){ const v=id=>($('#'+id)||{}).value||''; const pay=(document.querySelector('input[name=o_pay]:checked')||{}).value||'full';
-  S.co={biz:v('o_biz'),dba:v('o_dba'),name:v('o_name'),title:v('o_title'),email:v('o_email'),phone:v('o_phone'),addr:v('o_addr'),city:v('o_city'),state:v('o_state'),zip:v('o_zip'),pay,agree:!!($('#o_agree')||{}).checked}; }
+  S.co={biz:v('o_biz'),dba:v('o_dba'),name:v('o_name'),title:v('o_title'),email:v('o_email'),phone:v('o_phone'),addr:v('o_addr'),city:v('o_city'),state:v('o_state'),zip:v('o_zip'),model:v('o_model')||(S.co&&S.co.model)||'',pay,agree:!!($('#o_agree')||{}).checked}; }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
   if(a==='scrim'){ if(e.target===b){ modal=null; renderModal(); } return; }
@@ -1863,7 +1870,7 @@ document.addEventListener('submit',e=>{
     const order={number,...c,state:c.state.trim().toUpperCase(),lines,total:cartTotal(),stations:n,monthly:n*SOFTWARE_PER_STATION,status:c.pay==='finance'?'financing-pending':'invoice-pending',createdAt:Date.now()};
     Store.set('orders',uid('o'),order);
     emailForm(`New order ${number} · ${order.dba||order.biz} · ${order.pay==='finance'?'Financing':'Pay in full'}`,{'Order':number,'Business (legal)':order.biz,'Restaurant (DBA)':order.dba,'Contact':`${order.name} (${order.title})`,'Email':order.email,'Phone':order.phone,
-      'Ship to':`${order.addr}, ${order.city}, ${order.state} ${order.zip}`,'Items':lines.map(l=>`${l.qty} × ${l.name} @ $${l.price}`).join('; '),'Devices total':money(order.total),'Payment':order.pay==='finance'?'Finance it (send financing application)':'Pay in full (send invoice + payment link)',
+      'Ship to':`${order.addr}, ${order.city}, ${order.state} ${order.zip}`,'Items':lines.map(l=>`${l.qty} × ${l.name} @ $${l.price}`).join('; '),'ELLA Pro model':lines.some(l=>l.key==='handheld')?(order.model||'Help me choose'):'','Devices total':money(order.total),'Payment':order.pay==='finance'?'Finance it (send financing application)':'Pay in full (send invoice + payment link)',
       'Software':`${n} station${n===1?'':'s'} × $${SOFTWARE_PER_STATION} = ${money(order.monthly)}/month`,'Agreed to software terms':'Yes'},order.email);
     S.lastOrder=order; CART={}; lsSet('ella-cart',CART); S.co=null; go('checkout/done'); return; }
   if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),city:v('c_city'),state:v('c_state'),revenue:v('c_rev'),handhelds:+v('c_hh')||null,register:v('c_station'),createdAt:Date.now()});
