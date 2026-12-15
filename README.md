@@ -36,3 +36,6 @@ The home page plays a background video from two files placed next to index.html:
 - hero.mp4: a short, silent loop (about 10 to 20 seconds, 1280x720 or 1920x1080, under about 8 MB)
 - hero.jpg: one still frame from it (shown on phones and while the video loads)
 Until those files are uploaded, the home page shows a dark ELLA-colored background instead. Only use licensed, unwatermarked clips.
+
+## Ask ELLA chat
+The "Ask ELLA" button (bottom right) is a scripted sales assistant. It answers common questions using the prices set at the top of index.html, and books demos: each demo request is emailed to support@ellapos.com with the chat transcript, like the other forms. It calls no AI service, so it costs nothing to run and only says what's written in ASK_INTENTS in index.html. Edit answers there.
