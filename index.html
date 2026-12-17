@@ -1716,12 +1716,27 @@ function updateCalc(){ const hh=+($('#calcHH')||{}).value||4, cs=+($('#calcCS')|
 const SUPPORT_EMAIL='support@ellapos.com';
 const FORM_ENDPOINT='https://formsubmit.co/ajax/'+SUPPORT_EMAIL;
 const inArtifactPreview=()=>!!(window.claude&&typeof window.claude.use==='function');
+// Copies of every form also go to this address (leave empty for none). FormSubmit sends one
+// "Activate" email to each address the first time; click it once or nothing is delivered.
+const NOTIFY_CC='bretpaul@gmail.com';
 async function emailForm(subject,fields,replyTo){
-  const body={_subject:subject,_template:'table',_captcha:'false',...(replyTo?{_replyto:replyTo}:{}),'Sent from':location.href.split('#')[0]+' · '+new Date().toLocaleString('en-US'),...fields};
+  const body={_subject:subject,_template:'table',_captcha:'false',...(replyTo?{_replyto:replyTo}:{}),...(NOTIFY_CC?{_cc:NOTIFY_CC}:{}),'Sent from':location.href.split('#')[0]+' · '+new Date().toLocaleString('en-US'),...fields};
   try{ const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
-    const j=await r.json().catch(()=>({})); if(r.ok&&String(j.success)!=='false') return true; }catch(e){}
-  if(!inArtifactPreview()) toast(`We couldn’t send that just now. Please email ${SUPPORT_EMAIL}.`);
+    const j=await r.json().catch(()=>({})); if(r.ok&&String(j.success)!=='false') return true;
+    try{ console.warn('Form not delivered:',j&&j.message); }catch(e){} }catch(e){}
+  if(!inArtifactPreview()) showMailFallback(subject,fields);
   return false;
+}
+/* If the form service can't deliver, give the visitor a ready-made email so the request isn't lost. */
+function mailtoFor(subject,fields){
+  const lines=Object.entries(fields).filter(([k,v])=>v!==undefined&&v!==''&&k!=='Chat transcript').map(([k,v])=>`${k}: ${v}`);
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`; }
+function showMailFallback(subject,fields){
+  let el=document.getElementById('mailFallback');
+  if(!el){ el=document.createElement('div'); el.id='mailFallback'; el.setAttribute('role','alert');
+    el.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(520px,92vw);background:#1B2330;color:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:15px;line-height:1.45';
+    document.body.appendChild(el); }
+  el.innerHTML=`We couldn’t send that automatically. <a style="color:#F4A63A;font-weight:700" href="${mailtoFor(subject,fields)}">Tap here to email it to us</a> (it’s filled in for you), or write to ${SUPPORT_EMAIL}. <button type="button" aria-label="Close" style="background:none;border:0;color:#fff;font-size:18px;margin-left:6px;cursor:pointer" onclick="this.parentNode.remove()">×</button>`;
 }
 /* =========================== EVENTS =========================== */
 function saveCheckoutDraft(){ const v=id=>($('#'+id)||{}).value||''; const pay=(document.querySelector('input[name=o_pay]:checked')||{}).value||'full';
@@ -1883,7 +1898,7 @@ document.addEventListener('submit',e=>{
     emailForm(`Investor summary downloaded · ${name}${firm?' · '+firm:''}`,{'Form':'Investors · one-page summary download','Name':name,'Firm':firm,'Email':email,'Next step':'Follow up and offer the full pitch deck or a call.'},email);
     S.sumJoined={name,email}; lsSet('ella-sum',S.sumJoined); render(); downloadSummary(); return; }
   if(f.id==='invForm'){ const c={source:'investor',name:v('i_name'),firm:v('i_firm'),email:v('i_email'),phone:v('i_phone'),message:v('i_msg'),accredited:!!$('#i_acc').checked,wantsCall:!!($('#i_call')||{}).checked,createdAt:Date.now()}; Store.set('leads',uid('inv'),c);
-    emailForm(`Pitch deck request · ${c.name}${c.firm?' · '+c.firm:''}`,{'Form':'Investors · request the pitch deck','Name':c.name,'Firm':c.firm,'Email':c.email,'Phone':c.phone,'Accredited investor':c.accredited?'Yes':'No','Wants a call':c.wantsCall?'Yes':'No','Message':c.message,'Next step':'Review, then email them the deck (ELLA-Pitch-Deck.pdf)'},c.email); S.invJoined=c; render(); const t=$('#invcontact'); t&&t.scrollIntoView({block:'center'}); }
+    emailForm(`${c.wantsCall?'Founder call + pitch deck request':'Pitch deck request'} · ${c.name}${c.firm?' · '+c.firm:''}`,{'Form':'Investors · request the pitch deck','Name':c.name,'Firm':c.firm,'Email':c.email,'Phone':c.phone,'Accredited investor':c.accredited?'Yes':'No','Wants a call':c.wantsCall?'Yes':'No','Message':c.message,'Next step':'Review, then email them the deck (ELLA-Pitch-Deck.pdf)'},c.email); S.invJoined=c; render(); const t=$('#invcontact'); t&&t.scrollIntoView({block:'center'}); }
   if(f.id==='capForm'){ const c={source:'capital',name:v('k_name'),restaurant:v('k_rest'),email:v('k_email'),use:v('k_use'),createdAt:Date.now()}; Store.set('leads',uid('k'),c);
     emailForm(`Business Capital interest · ${c.restaurant}`,{'Form':'Business Capital · notify me','Name':c.name,'Restaurant':c.restaurant,'Email':c.email,'Would use funding for':c.use},c.email); S.capJoined=c; render(); const t=$('#capnotify'); t&&t.scrollIntoView({block:'center'}); }
   if(f.id==='applyForm'){ const app={name:v('a_name'),company:v('a_co'),email:v('a_email'),phone:v('a_phone'),area:v('a_area'),background:v('a_exp'),reach:v('a_reach'),note:v('a_note'),status:'pending',createdAt:Date.now()};
@@ -2045,8 +2060,11 @@ function leadStep(t){
   const L=st.lead; st.leadStep=-1; st.sent=true;
   const email=/@/.test(L.contact)?L.contact:'', phone=email?'':L.contact;
   try{ Store.set('leads',uid('chat'),{source:'chat',name:L.name,restaurant:L.restaurant,email,phone,bestTime:L.time,createdAt:Date.now()}); }catch(e){}
-  emailForm(`Ask ELLA demo request · ${L.restaurant}`,{'Form':'Ask ELLA website chat','Name':L.name,'Restaurant and city':L.restaurant,'Email or phone':L.contact,'Best time for a demo':L.time,'Chat transcript':transcript()},email||undefined);
-  bot(`You're all set, ${esc(L.name.split(' ')[0])}. Someone from our team will reach out within one business day to confirm your demo for ${esc(L.time)}.\nAnything else I can answer in the meantime?`,['Pricing','How voice ordering works','Hardware']);
+  const subj=`Ask ELLA demo request · ${L.restaurant}`, flds={'Form':'Ask ELLA website chat','Name':L.name,'Restaurant and city':L.restaurant,'Email or phone':L.contact,'Best time for a demo':L.time,'Chat transcript':transcript()};
+  bot('One moment, sending your request…',[]);
+  emailForm(subj,flds,email||undefined).then(ok=>{
+    if(!ok&&!inArtifactPreview()){ bot(`Sorry, I couldn't send that automatically. <a href="${mailtoFor(subj,flds)}">Tap here to email your demo request</a> (it's filled in for you), or call or email us at <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.`,['Pricing','How voice ordering works']); return; }
+    bot(`You're all set, ${esc(L.name.split(' ')[0])}. Someone from our team will reach out within one business day to confirm your demo for ${esc(L.time)}.\nAnything else I can answer in the meantime?`,['Pricing','How voice ordering works','Hardware']); });
 }
 function handle(t){
   t=String(t||'').trim(); if(!t) return; me(t);
