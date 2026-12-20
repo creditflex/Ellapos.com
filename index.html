@@ -370,19 +370,28 @@ const GO_PRICE = 299;                   // ELLA Retail handheld one-time price (
 const VOICE_FEE = 49;                   // ELLA Voice app fee per device per month
 const RETAIL_FEE = 29;                  // ELLA Retail app fee per device per month
 const STATION_FEE = 29;                 // ELLA Station app fee per device per month
+const GO_VOICE_FEE = 15;                // ELLA Go + Voice: voice ordering add-on per phone per month
+const GO_VOICE_TRIAL_DAYS = 30;         // free trial of voice ordering on ELLA Go
 const GO_APP_FEE = 0;                   // ELLA Go: the ELLA app on the merchant's own phone: free (earns on processing)
 const DRAWER_PRICE = 90;                // cash register (cash drawer), one time, no software fee
+const KITCHEN_PRINTER_PRICE = 300;      // impact kitchen printer, one time, no software fee
 const RECEIPT_PRINTER_PRICE = 299;      // shared receipt printer (Wi-Fi/LAN/Bluetooth), one time, no software fee. Update when the distributor quote is in
 const CONTRACT_MONTHS = 12;             // software agreement term, months
 // Equipment financing partner (e.g. Clicklease). Leave applyUrl empty until the partner approves ELLA as a seller;
 // checkout then promises to email the application link instead of linking to it.
 const FINANCE = { partner: '', applyUrl: '' };
+const FIN_MIN = 500;                           // smallest financed order (lenders start at $500)
+const FIN_MARKUP = 0.20;                       // financed price = device price + 20%
+const finPrice = p => Math.round(p*(1+FIN_MARKUP));
+const RESELLER_RESIDUAL = 20;                  // % of ELLA's payments revenue per signed restaurant
+const resellerBonus = p => Math.round((finPrice(p)-p)/2); // half of the financing markup
 // What can go in the cart. The ELLA Station stays quote-only until its price is set. ELLA Go is a phone app, signed up for separately.
 const SHOP = [
   { key:'handheld', name:'ELLA Voice',      note:'Voice-ordering handheld · standard or Lite', price: HANDHELD_PRICE, fee: VOICE_FEE },
   { key:'go',       name:'ELLA Retail',   note:'Payments handheld for retail · built-in receipt printer', price: GO_PRICE, fee: RETAIL_FEE },
   { key:'drawer',   name:'Cash register', note:'Cash drawer that opens on cash payments · no software fee', price: DRAWER_PRICE, software:false },
-  { key:'printer',  name:'Receipt printer', note:'Shared receipt printer for the server station · no software fee', price: RECEIPT_PRINTER_PRICE, software:false } ];
+  { key:'printer',  name:'Receipt printer', note:'Shared receipt printer for the server station · no software fee', price: RECEIPT_PRINTER_PRICE, software:false },
+  { key:'kprinter', name:'Kitchen printer', note:'Splash-resistant impact printer for the kitchen or bar · no software fee', price: KITCHEN_PRINTER_PRICE, software:false } ];
 const RATE = { pct: 2.68, fixed: 0.15 };// standard card rate, used only for portal demo figures. Not shown on public pages: rates are set per merchant after approval
 const PARTNER_SHARE = 0.50;             // reseller share of per-transaction fees (hardware and software excluded)
 const TAX = 0.1225;                     // demo merchant tax (Skokie: 10.25% + 2%)
@@ -436,6 +445,7 @@ const cartCount=()=>cartLines().reduce((t,l)=>t+l.qty,0);
 const monthlyFee=()=>cartLines().filter(l=>l.software!==false).reduce((t,l)=>t+l.qty*(l.fee||SOFTWARE_PER_STATION),0); // app fees for this order
 const stationCount=()=>cartLines().filter(l=>l.software!==false).reduce((t,l)=>t+l.qty,0); // devices that pay the monthly software fee
 const cartTotal=()=>cartLines().reduce((t,l)=>t+l.qty*l.price,0);
+const cartFinTotal=()=>cartLines().reduce((t,l)=>t+l.qty*finPrice(l.price),0);
 function setCart(key,qty){ CART={...CART,[key]:Math.max(0,Math.min(50,qty|0))}; if(!CART[key]) delete CART[key]; lsSet('ella-cart',CART); }
 function go(h){ location.hash=h; }
 function route(){ return (location.hash||'#home').slice(1).split('/'); }
@@ -624,7 +634,7 @@ function pageHome(){
   </div></section>
 
   <section class="band"><div class="wrap"><div class="cta-band">
-    <div><h2>Sell ELLA. Earn on every restaurant you bring.</h2><p style="margin-top:12px">Our reseller program pays partners on the restaurants they bring to ELLA. Commission terms are being finalized with our payments partner and will be published soon.</p></div>
+    <div><h2>Sell ELLA. Earn on every restaurant you bring.</h2><p style="margin-top:12px">Earn ${RESELLER_RESIDUAL}% of ELLA’s payments revenue from every restaurant you sign, every month it stays with ELLA, plus a signing bonus when a restaurant finances its devices.</p></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#partners">See the partner program</a><a class="btn" href="#partners/apply">Apply now</a></div>
   </div></div></section>
   ${footer()}`;
@@ -644,7 +654,7 @@ function productCard(kind){
   if(kind==='goapp') return `<div class="product"><div class="art">${phoneArt()}</div>
     <div><span class="pill wave">ELLA Go</span><h3 style="margin-top:10px;font-size:24px">Take payments on the phone you already have</h3></div>
     <div class="price"><b>Free</b><span class="muted">no monthly fee · no hardware · pay only per transaction</span></div>
-    <ul><li>The ELLA app on your Android phone or iPhone</li><li>Customers tap a card, phone or watch on your phone</li><li>Receipts by text or email</li><li>Made for food trucks, farmers markets and pop-ups</li></ul>
+    <ul><li>The ELLA app on your Android phone or iPhone</li><li>Customers tap a card, phone or watch on your phone</li><li>Receipts by text or email</li><li><b>Add voice ordering: $${GO_VOICE_FEE}/month</b>, first ${GO_VOICE_TRIAL_DAYS} days free</li></ul>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="gosignup">Get ELLA Go</button><a class="btn" href="#products">Details</a></div></div>`;
   if(kind==='go') return `<div class="product"><div class="art">${goArt()}</div>
     <div><span class="pill wave">ELLA Retail</span><h3 style="margin-top:10px;font-size:24px">Ring up sales and print receipts at the counter</h3></div>
@@ -703,14 +713,16 @@ function pagePricing(sub){
       <tr><th>What</th><th>Price</th><th>Details</th></tr>
       <tr><td><b>ELLA Voice</b><div class="tiny muted">Restaurant handheld</div></td><td><b>$${HANDHELD_PRICE}</b><span class="muted"> one time</span><div class="tiny muted">+ $${VOICE_FEE}/month app fee</div></td><td class="muted">Voice ordering in English and Spanish, kitchen tickets and payments at the table. Your restaurant owns it. Pay in full or finance it at checkout. <a href="#" data-act="addcart" data-key="handheld">Add to cart</a></td></tr>
       <tr><td><b>ELLA Go</b><div class="tiny muted">Phone app</div></td><td><b>Free</b><div class="tiny muted">No monthly fee · no hardware</div></td><td class="muted">Download the ELLA app to your Android phone or iPhone and take payments on it: customers tap their card, phone or watch. Receipts by text or email. You pay only a fee on each card payment. For food trucks, farmers markets and pop-ups. <a href="#" data-act="gosignup">Get ELLA Go</a></td></tr>
+      <tr><td><b>ELLA Go + Voice</b><div class="tiny muted">Phone app add-on</div></td><td><b>$${GO_VOICE_FEE}</b><span class="muted"> / month</span><div class="tiny muted">First ${GO_VOICE_TRIAL_DAYS} days free</div></td><td class="muted">Take orders by voice on ELLA Go, in English and Spanish: say the order, ELLA reads it back and rings it up. Try it free for ${GO_VOICE_TRIAL_DAYS} days, then $${GO_VOICE_FEE} a month per phone. Cancel any time. <a href="#" data-act="gosignup">Start free trial</a></td></tr>
       <tr><td><b>ELLA Retail</b><div class="tiny muted">Handheld</div></td><td><b>$${GO_PRICE}</b><span class="muted"> one time</span><div class="tiny muted">+ $${RETAIL_FEE}/month app fee</div></td><td class="muted">Handheld for shops, salons and counters: tap, chip and swipe, with a built-in receipt printer. Pay in full or finance it at checkout. <a href="#" data-act="addcart" data-key="go">Add to cart</a></td></tr>
       <tr><td><b>ELLA Station</b><div class="tiny muted">Countertop register</div></td><td><b>Quote</b><div class="tiny muted">+ $${STATION_FEE}/month app fee</div></td><td class="muted">Desktop terminal for the host stand, bar or takeout counter. The hardware is quoted per location. <a href="#pricing/contact">Request a quote</a></td></tr>
       <tr><td><b>Cash register</b></td><td><b>$${DRAWER_PRICE}</b><span class="muted"> one time</span></td><td class="muted">Cash drawer that opens on cash payments. No monthly software fee. <a href="#" data-act="addcart" data-key="drawer">Add to cart</a></td></tr>
       <tr><td><b>Receipt printer</b></td><td><b>$${RECEIPT_PRINTER_PRICE}</b><span class="muted"> one time</span></td><td class="muted">One shared printer at the server station. Every ELLA Voice Lite in the restaurant prints guest receipts to it over Wi-Fi. No monthly software fee. <a href="#" data-act="addcart" data-key="printer">Add to cart</a></td></tr>
-      <tr><td><b>Monthly app fees</b></td><td><b>Free–$${VOICE_FEE}</b><span class="muted"> / month per device</span></td><td class="muted">ELLA Go free, ELLA Retail $${RETAIL_FEE}, ELLA Station $${STATION_FEE}, ELLA Voice $${VOICE_FEE}. Device fees start when the device is activated, on a ${CONTRACT_MONTHS}-month agreement. Includes every feature and update for that device.</td></tr>
+      <tr><td><b>Kitchen printer</b></td><td><b>$${KITCHEN_PRINTER_PRICE}</b><span class="muted"> one time</span></td><td class="muted">Splash-resistant impact printer for the kitchen or bar; tickets stay readable near heat. ELLA routes each item to the right station. No monthly software fee. <a href="#" data-act="addcart" data-key="kprinter">Add to cart</a></td></tr>
+      <tr><td><b>Monthly app fees</b></td><td><b>Free–$${VOICE_FEE}</b><span class="muted"> / month per device</span></td><td class="muted">ELLA Go free (voice add-on $${GO_VOICE_FEE}), ELLA Retail $${RETAIL_FEE}, ELLA Station $${STATION_FEE}, ELLA Voice $${VOICE_FEE}. Device fees start when the device is activated, on a ${CONTRACT_MONTHS}-month agreement. Includes every feature and update for that device.</td></tr>
       <tr><td><b>Card payments</b></td><td><b>Competitive rates</b><span class="muted"> based on approval</span></td><td class="muted">Tap, chip and swipe. Your rate is set when your account is approved, based on your business type and sales volume. Cash payments have no fee. Deposits land in your bank account.</td></tr>
       <tr><td><b>What the software includes</b></td><td><b>Everything</b></td><td class="muted">Voice ordering (English and Spanish), floor plan, kitchen and bar printing, split checks, online reservations, employees and time clock, merchant portal, menu updates.</td></tr>
-      <tr><td><b>Financing</b></td><td><b>Monthly payments</b></td><td class="muted">Prefer not to pay for devices up front? Choose “Finance it” at checkout and apply with our equipment-financing partner. Decisions take minutes, subject to approval.</td></tr>
+      <tr><td><b>Financing</b></td><td><b>$0 down</b><div class="tiny muted">monthly payments</div></td><td class="muted">Prefer not to pay for devices up front? Choose “Finance it” at checkout and apply with our equipment-financing partner. The financed price is the device price plus ${Math.round(FIN_MARKUP*100)}%: ELLA Voice $${finPrice(HANDHELD_PRICE)}, ELLA Retail $${finPrice(GO_PRICE)}, cash register $${finPrice(DRAWER_PRICE)}. Your monthly payment and rate are set by the financing partner when you’re approved.</td></tr>
     </table></div>
     <p class="note">Card processing rates vary by business and are confirmed during account approval. <a href="#pricing/contact">Request a demo</a> and we’ll quote your rate.</p>
     <div style="max-width:760px;width:100%;margin:8px auto 0">${contactForm(sub==='contact')}</div>
@@ -720,9 +732,9 @@ function pagePricing(sub){
 const PRODUCTS=[
   {key:'goapp',name:'ELLA Go',tag:'For food trucks, farmers markets and pop-ups',status:null,
    head:'Your phone is the terminal. No hardware to buy.',
-   blurb:'Download the ELLA app to your Android phone or iPhone and take card payments on it: the customer taps their card, phone or watch right on your phone. Add your items, take tips, and send receipts by text or email.',
+   blurb:`Download the ELLA app to your Android phone or iPhone and take card payments on it: the customer taps their card, phone or watch right on your phone. Add your items, take tips, and send receipts by text or email. Want to take orders by voice? Add ELLA Go + Voice for $${GO_VOICE_FEE} a month, with the first ${GO_VOICE_TRIAL_DAYS} days free.`,
    price:`<b>Free</b><span class="muted">no monthly fee · pay only per transaction</span>`,
-   specs:[['Works on','Android phones and iPhones with NFC'],['Payments','Tap to pay: contactless cards and phone wallets'],['Receipts','By text or email'],['Tips','On screen, before the tap'],['Hardware','None: uses your phone'],['Voice ordering','Not included']],
+   specs:[['Works on','Android phones and iPhones with NFC'],['Payments','Tap to pay: contactless cards and phone wallets'],['Receipts','By text or email'],['Tips','On screen, before the tap'],['Hardware','None: uses your phone'],['Voice ordering',`ELLA Go + Voice add-on: $${GO_VOICE_FEE}/month, ${GO_VOICE_TRIAL_DAYS}-day free trial`]],
    cta:'<button class="btn primary" data-act="gosignup">Get ELLA Go</button>'},
   {key:'handheld',name:'ELLA Voice',tag:'For restaurants',status:null,
    head:'Hears the order, prints the ticket, takes the payment.',
@@ -769,7 +781,7 @@ function pageProducts(){
     <div style="overflow-x:auto"><table class="ptable">
       <tr><th></th>${PRODUCTS.map(p=>`<th>${p.name}</th>`).join('')}</tr>
       ${row('Best for',p=>esc(p.tag.replace(/^For /,'')))}
-      ${row('Voice ordering (EN/ES)',p=>p.key==='handheld'?'Yes':p.key==='station'?'Touch ordering':'No')}
+      ${row('Voice ordering (EN/ES)',p=>p.key==='handheld'?'Yes':p.key==='station'?'Touch ordering':p.key==='goapp'?`Add-on $${GO_VOICE_FEE}/mo · ${GO_VOICE_TRIAL_DAYS} days free`:'No')}
       ${row('Built-in printer',p=>p.key==='goapp'?'No (text or email receipts)':p.key==='go'?'58mm':p.key==='handheld'?'Yes (or shared printer)':'80mm')}
       ${row('Tap to pay',p=>p.key==='station'?'With customer screen':p.key==='goapp'?'Yes, on your phone':'Yes')}
       ${row('Cash drawer',p=>p.key==='station'?'Yes':p.key==='handheld'?'Opens the station’s drawer':'No')}
@@ -781,11 +793,11 @@ function pageProducts(){
     <div class="sec-head"><h2>Add-ons</h2></div>
     <div class="steps">
       <div class="step"><span class="n">RECEIPTS</span><h3>Receipt printer · $${RECEIPT_PRINTER_PRICE}</h3><p class="muted">One shared receipt printer at the server station. ELLA Voice Lite handhelds send guest receipts to it over Wi-Fi, so servers don’t carry a printer.</p><button class="btn sm primary" style="margin-top:10px" data-act="addcart" data-key="printer">Add to cart</button></div>
-      <div class="step"><span class="n">PRINT</span><h3>Kitchen printer</h3><p class="muted">Splash-resistant, for the kitchen or bar. ELLA routes each item to the right station automatically.</p></div>
+      <div class="step"><span class="n">PRINT</span><h3>Kitchen printer · $${KITCHEN_PRINTER_PRICE}</h3><p class="muted">Splash-resistant impact printer for the kitchen or bar. ELLA routes each item to the right station automatically.</p></div>
       <div class="step"><span class="n">CASH</span><h3>Cash register · $${DRAWER_PRICE}</h3><p class="muted">Cash drawer that opens on cash payments. Connects to the ELLA Station or a kitchen printer. No software fee.</p><button class="btn sm primary" style="margin-top:10px" data-act="addcart" data-key="drawer">Add to cart</button></div>
       <div class="step"><span class="n">CHARGE</span><h3>Charging dock</h3><p class="muted">Keep handhelds charged and ready between shifts.</p></div>
     </div>
-    <p class="muted small" style="margin-top:20px">Kitchen printer and charging dock pricing on request. Hardware specifications may change as models are updated.</p>
+    <p class="muted small" style="margin-top:20px">Charging dock pricing on request. Hardware specifications may change as models are updated.</p>
     <div class="ctas" style="margin-top:20px"><a class="btn primary" href="#pricing/contact">Request a demo</a><a class="btn" href="#pricing">See pricing</a></div>
   </div></section>${footer()}`;
 }
@@ -852,7 +864,7 @@ function pageCheckout(sub){
         <h3 style="margin-top:6px">How do you want to pay for the devices?</h3>
         <div class="paychoice" role="radiogroup" aria-label="Payment option">
           <label><input type="radio" name="o_pay" value="full" ${c.pay!=='finance'?'checked':''}><span><b>Pay in full · ${money(cartTotal())}</b><span class="small muted">We email a secure payment link with your invoice, including shipping and sales tax. Devices ship once it’s paid.</span></span></label>
-          <label><input type="radio" name="o_pay" value="finance" ${c.pay==='finance'?'checked':''}><span><b>Finance it · monthly payments</b><span class="small muted">Apply with ${FINANCE.partner?esc(FINANCE.partner):'our equipment-financing partner'}. A short application with a decision in minutes, subject to approval. The partner pays ELLA, and you make monthly payments to the partner.</span></span></label>
+          ${cartFinTotal()>=FIN_MIN?`<label><input type="radio" name="o_pay" value="finance" ${c.pay==='finance'?'checked':''}><span><b>Finance it · ${money(cartFinTotal())} financed, $0 down</b><span class="small muted">Financed price is the device price plus ${Math.round(FIN_MARKUP*100)}% (${money(cartFinTotal()-cartTotal())} on this order). Apply with ${FINANCE.partner?esc(FINANCE.partner):'our equipment-financing partner'}. A short application with a decision in minutes, subject to approval. The partner pays ELLA, and you make monthly payments to the partner.</span></span></label>`:`<p class="small muted" style="margin:6px 0 0">Financing with $0 down is available on orders of $${FIN_MIN} or more. Add a kitchen printer or another device to qualify.</p>`}
         </div>
         <label class="check" for="o_agree"><input type="checkbox" id="o_agree" ${c.agree?'checked':''}><span class="small">I agree to the ELLA monthly app fees for these devices (${money(monthlyFee(),0)}/month for this order) on a ${CONTRACT_MONTHS}-month agreement, starting when each device is activated.</span></label>
         <p id="o_err" class="small" style="color:var(--bad);min-height:1.2em" role="alert"></p>
@@ -1019,21 +1031,24 @@ function pagePartners(sub){
     <div><div class="eyebrow">ELLA reseller program</div><h1 style="margin-top:12px;font-size:clamp(36px,5.4vw,64px)">Bring restaurants to ELLA. Earn on every one.</h1>
       <p class="lead">Partners earn ongoing commission on the restaurants they sign. Register leads and track your restaurants in your partner portal.</p>
       <div class="ctas"><a class="btn primary" href="#partners/apply">Apply to resell ELLA</a><a class="btn" href="#signin">Partner sign in</a></div></div>
-    <div class="calc"><span class="pill wave"><i></i>Coming soon</span><h3 style="margin-top:12px">Commission terms are being finalized</h3>
-      <p class="muted" style="margin-top:8px">We’re setting payout rates with our payments partner so we can offer resellers the strongest terms. Apply now and we’ll send your partner agreement with the full commission details as soon as they’re final.</p>
-      <div style="margin-top:16px"><a class="btn primary" href="#partners/apply">Get on the list</a></div></div>
+    <div class="calc"><span class="pill wave"><i></i>Partner terms</span><h3 style="margin-top:12px">Two ways to earn on every restaurant</h3>
+      <div class="list" style="margin-top:10px"><div class="it"><span>Monthly residual</span><b>${RESELLER_RESIDUAL}% of ELLA’s payments revenue</b></div>
+        <div class="it"><span>Signing bonus on financed devices</span><b>$${resellerBonus(HANDHELD_PRICE)} per ELLA Voice · $${resellerBonus(GO_PRICE)} per ELLA Retail</b></div></div>
+      <p class="muted small" style="margin-top:10px">Example: a restaurant with 3 ELLA Voice handhelds that finances its devices and runs $40,000 a month in card sales pays you a $${3*resellerBonus(HANDHELD_PRICE)+resellerBonus(DRAWER_PRICE)} signing bonus (with a cash register) and about $60 a month, roughly $720 a year, for as long as it stays.</p>
+      <div style="margin-top:16px"><a class="btn primary" href="#partners/apply">Apply to become a reseller</a></div></div>
   </div></section>
   <section class="band"><div class="wrap">
     <div class="sec-head"><h2>How the program works</h2></div>
     <div class="steps">
       <div class="step"><span class="n">01</span><h3>Apply and get approved</h3><p class="muted">Tell us about your territory and the restaurants you work with. Approved partners get portal access and a referral code.</p></div>
       <div class="step"><span class="n">02</span><h3>Sign restaurants</h3><p class="muted">Demo ELLA, register the lead in your portal, and we handle hardware, setup and support.</p></div>
-      <div class="step"><span class="n">03</span><h3>Earn on every restaurant</h3><p class="muted">You earn commission on the restaurants you bring to ELLA. Rates and payout schedule will be set out in your partner agreement.</p></div>
+      <div class="step"><span class="n">03</span><h3>Earn on every restaurant</h3><p class="muted">You earn ${RESELLER_RESIDUAL}% of ELLA’s payments revenue from each restaurant every month, plus a signing bonus on devices it finances. Full terms are in your partner agreement.</p></div>
     </div>
     <div class="card" style="margin-top:28px"><h3>Program at a glance</h3>
       <div class="list">
-        <div class="it"><span>Commission rates</span><b>Being finalized</b></div>
-        <div class="it"><span>Payout schedule</span><b>Being finalized</b></div>
+        <div class="it"><span>Monthly residual</span><b>${RESELLER_RESIDUAL}% of ELLA’s payments revenue</b></div>
+        <div class="it"><span>Signing bonus</span><b>Half of the financing markup ($${resellerBonus(HANDHELD_PRICE)} per ELLA Voice)</b></div>
+        <div class="it"><span>Payout schedule</span><b>Set out in your partner agreement</b></div>
         <div class="it"><span>Hardware, setup and support</span><b>Handled by ELLA</b></div>
         <div class="it"><span>Tracking</span><b>Live in your partner portal</b></div>
       </div></div>
@@ -1052,7 +1067,7 @@ function pageApply(){
         <label class="f" for="a_exp">Your background<select id="a_exp"><option>POS / merchant services sales</option><option>Restaurant consultant</option><option>Food & beverage distributor</option><option>IT / hardware installer</option><option>Other</option></select></label></div>
       <label class="f" for="a_reach">Restaurants you can reach in the next 6 months<select id="a_reach"><option>1–5</option><option>6–20</option><option>21–50</option><option>50+</option></select></label>
       <label class="f" for="a_note">Anything else?<textarea id="a_note" rows="3"></textarea></label>
-      <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="a_terms" required style="width:auto;margin-top:4px"> I understand commission rates and payout terms will be set out in my partner agreement.</label>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="a_terms" required style="width:auto;margin-top:4px"> I understand final commission and payout terms will be set out in my partner agreement.</label>
       <button class="btn primary" type="submit">Submit application</button></form>`}
   </div></section>${footer()}`;
 }
@@ -1589,7 +1604,7 @@ function pDash(){
       <div class="tile"><span class="l">Live restaurants</span><span class="v">${live}</span><span class="tiny muted">${merchants.length-live} onboarding · ${hh} handhelds</span></div>
       <div class="tile"><span class="l">Card volume (MTD)</span><span class="v">${k$(cur.vol)}</span><span class="tiny muted">${cur.tx.toLocaleString()} transactions</span></div>
       <div class="tile"><span class="l">Transaction fees (MTD)</span><span class="v">${money(cur.fees,0)}</span><span class="tiny muted">at each merchant’s approved rate</span></div>
-      <div class="tile hi"><span class="l">Your commission</span><span class="v" style="font-size:20px">Terms coming soon</span><span class="tiny muted">Rates are being finalized</span></div>
+      <div class="tile hi"><span class="l">Your commission</span><span class="v" style="font-size:20px">${RESELLER_RESIDUAL}% residual</span><span class="tiny muted">of ELLA’s payments revenue + signing bonuses</span></div>
     </div>
     <div class="cols">
       <div class="card"><h3>Card volume by month</h3>${barChart(statements.map(s=>s.vol),statements.map(s=>MONTHS[s.dt.getMonth()]),v=>k$(v),200)}<p class="tiny muted">Card volume from your restaurants. The current month is month to date.</p></div>
@@ -1605,12 +1620,12 @@ function pMerchants(){
       ${leads.map(l=>`<tr><td><b>${esc(l.restaurant)}</b><br><span class="tiny muted">${esc(l.contact||'')}</span></td><td>${esc(l.city||'')}</td><td><span class="pill">Lead</span></td><td>${new Date(l.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td><td class="r">${l.handhelds||'—'}</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>`).join('')}
       <tr class="total"><td colspan="5">Month to date</td><td class="r">${money(tot('vol'),0)}</td><td class="r">${tot('tx').toLocaleString()}</td><td class="r">${money(tot('fees'))}</td></tr>
     </tbody></table></div>
-    <p class="tiny muted">Commission terms are being finalized and will appear here once your partner agreement is signed.</p>`;
+    <p class="tiny muted">Commissions appear here once your partner agreement is signed: ${RESELLER_RESIDUAL}% of ELLA’s payments revenue from each restaurant, plus signing bonuses on financed devices.</p>`;
 }
 function pComm(){
   const {statements}=partnerData();
-  return `<div class="phead"><div><h2>Commissions</h2><p class="muted small">Commission statements will appear here once terms are final</p></div></div>
-    <div class="card"><span class="pill wave"><i></i>Coming soon</span><h3 style="margin-top:10px">Commission terms are being finalized</h3><p class="muted" style="margin-top:6px">We’re setting payout rates with our payments partner. Your partner agreement will include your commission rate and payout schedule, and monthly statements will show here.</p></div>
+  return `<div class="phead"><div><h2>Commissions</h2><p class="muted small">${RESELLER_RESIDUAL}% monthly residual plus signing bonuses on financed devices</p></div></div>
+    <div class="card"><span class="pill wave"><i></i>Your terms</span><h3 style="margin-top:10px">${RESELLER_RESIDUAL}% of ELLA’s payments revenue, every month</h3><p class="muted" style="margin-top:6px">Plus a signing bonus of half the financing markup when a restaurant finances its devices ($${resellerBonus(HANDHELD_PRICE)} per ELLA Voice, $${resellerBonus(GO_PRICE)} per ELLA Retail). Monthly statements will show here once your partner agreement is signed.</p></div>
     <h3 style="margin:8px 0 0">Card volume from your restaurants</h3>
     <div class="tablewrap"><table class="data"><thead><tr><th>Month</th><th class="r">Card volume</th><th class="r">Transactions</th></tr></thead><tbody>
       ${[...statements].reverse().map(s=>`<tr><td><b>${MONTHS[s.dt.getMonth()]} ${s.dt.getFullYear()}</b></td><td class="r">${money(s.vol,0)}</td><td class="r">${s.tx.toLocaleString()}</td></tr>`).join('')}
@@ -1654,6 +1669,7 @@ function renderModal(){
       <label class="f" for="g_biz">Business name<input id="g_biz" required autocomplete="organization" placeholder="e.g. Sol Tacos food truck"></label>
       <div class="two"><label class="f" for="g_email">Email<input id="g_email" type="email" required autocomplete="email"></label><label class="f" for="g_phone">Mobile<input id="g_phone" type="tel" autocomplete="tel"></label></div>
       <label class="f" for="g_os">Your phone<select id="g_os"><option>iPhone</option><option>Android</option><option>Not sure</option></select></label>
+      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="g_voice" checked style="margin-top:4px"><span>Start my free ${GO_VOICE_TRIAL_DAYS}-day trial of <b>voice ordering</b> (then $${GO_VOICE_FEE}/month, cancel any time)</span></label>
       <label class="f" for="g_type">Type of business<select id="g_type"><option>Food truck</option><option>Farmers market or pop-up</option><option>Shop or salon</option><option>Services</option><option>Other</option></select></label>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-act="closemodal">Cancel</button><button class="btn primary" type="submit">Get ELLA Go</button></div></form>`;
   if(modal.type==='gosent') h=`<h3>Thanks, ${esc(modal.name||'')}!</h3><p class="muted">We’ll email ${esc(modal.email||'you')} within one business day to get ELLA Go running on your phone.</p><div style="display:flex;justify-content:flex-end"><button class="btn primary" data-act="closemodal">Done</button></div>`;
@@ -1785,7 +1801,7 @@ const WEB3FORMS_KEYS=[
   ''  // key for support@ellapos.com (optional)
 ].filter(Boolean);
 const NOTIFY_CC='bretpaul@gmail.com'; // used only by the old FormSubmit fallback
-const SITE_BUILD='12-18c';
+const SITE_BUILD='12-20a';
 let FORM_ERR=''; // last delivery problem, shown to help fix it
 async function sendWeb3(key,subject,fields,replyTo){
   const data={access_key:key,subject,from_name:'ELLA POS website',...(replyTo?{replyto:replyTo}:{}),'Sent from':location.href.split('#')[0]+' · '+new Date().toLocaleString('en-US'),...fields};
@@ -1968,12 +1984,13 @@ document.addEventListener('submit',e=>{
     if(!/^[A-Za-z]{2}$/.test(c.state.trim())) return err('Enter the 2-letter state, like IL.');
     if(!/^\d{5}(-\d{4})?$/.test(c.zip.trim())) return err('Enter a 5-digit ZIP code.');
     if(!c.agree) return err('Check the box to agree to the software subscription.');
+    if(c.pay==='finance'&&cartFinTotal()<FIN_MIN) c.pay='full';
     const lines=cartLines().map(({key,name,price,qty})=>({key,name,price,qty})), n=stationCount();
     const now=new Date(); const number='ELLA-'+String(now.getFullYear()).slice(2)+String(now.getMonth()+1).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-    const order={number,...c,state:c.state.trim().toUpperCase(),lines,total:cartTotal(),stations:n,monthly:monthlyFee(),status:c.pay==='finance'?'financing-pending':'invoice-pending',createdAt:Date.now()};
+    const order={number,...c,state:c.state.trim().toUpperCase(),lines,total:cartTotal(),finTotal:cartFinTotal(),stations:n,monthly:monthlyFee(),status:c.pay==='finance'?'financing-pending':'invoice-pending',createdAt:Date.now()};
     Store.set('orders',uid('o'),order);
     emailForm(`New order ${number} · ${order.dba||order.biz} · ${order.pay==='finance'?'Financing':'Pay in full'}`,{'Order':number,'Business (legal)':order.biz,'Restaurant (DBA)':order.dba,'Contact':`${order.name} (${order.title})`,'Email':order.email,'Phone':order.phone,
-      'Ship to':`${order.addr}, ${order.city}, ${order.state} ${order.zip}`,'Items':lines.map(l=>`${l.qty} × ${l.name} @ $${l.price}`).join('; '),'ELLA Voice model':lines.some(l=>l.key==='handheld')?(order.model||'Help me choose'):'','Devices total':money(order.total),'Payment':order.pay==='finance'?'Finance it (send financing application)':'Pay in full (send invoice + payment link)',
+      'Ship to':`${order.addr}, ${order.city}, ${order.state} ${order.zip}`,'Items':lines.map(l=>`${l.qty} × ${l.name} @ $${l.price}`).join('; '),'ELLA Voice model':lines.some(l=>l.key==='handheld')?(order.model||'Help me choose'):'','Devices total':order.pay==='finance'?`${money(order.finTotal)} financed (${money(order.total)} device price + ${Math.round(FIN_MARKUP*100)}%)`:money(order.total),'Payment':order.pay==='finance'?'Finance it (send financing application)':'Pay in full (send invoice + payment link)',
       'App fees':lines.filter(l=>l.software!==false).map(l=>`${l.qty} × ${l.name} @ $${l.fee||SOFTWARE_PER_STATION}`).join('; ')+` = ${money(order.monthly)}/month`,'Agreed to software terms':'Yes'},order.email);
     S.lastOrder=order; CART={}; lsSet('ella-cart',CART); S.co=null; go('checkout/done'); return; }
   if(f.id==='contactForm'){ Store.set('leads',uid('w'),{source:'website',name:v('c_name'),restaurant:v('c_rest'),email:v('c_email'),phone:v('c_phone'),city:v('c_city'),state:v('c_state'),revenue:v('c_rev'),handhelds:+v('c_hh')||null,register:v('c_station'),createdAt:Date.now()});
@@ -2028,7 +2045,7 @@ document.addEventListener('submit',e=>{
     Store.set('punches',id,{...(p||{empId:modal.empId,source:'manager'}),in:tin,out:tout,edited:true,editedAt:Date.now()}); modal=null; toast('Punch saved'); render(); }
   if(f.id==='goForm'){ const name=v('g_name').trim(), biz=v('g_biz').trim(), email=v('g_email').trim();
     if(!name||!biz||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Enter your name, business and a valid email.'); return; }
-    emailForm(`ELLA Go sign-up · ${biz}`,{'Form':'ELLA Go (phone app) sign-up','Name':name,'Business':biz,'Email':email,'Mobile':v('g_phone'),'Phone type':v('g_os'),'Business type':v('g_type'),'Plan':'ELLA Go · free (processing only)','Next step':'Email them to set up ELLA Go on their phone.'},email);
+    emailForm(`ELLA Go sign-up · ${biz}`,{'Form':'ELLA Go (phone app) sign-up','Name':name,'Business':biz,'Email':email,'Mobile':v('g_phone'),'Phone type':v('g_os'),'Business type':v('g_type'),'Plan':document.getElementById('g_voice')&&document.getElementById('g_voice').checked?`ELLA Go free + Voice ${GO_VOICE_TRIAL_DAYS}-day free trial (then $${GO_VOICE_FEE}/month)`:'ELLA Go · free (processing only)','Next step':'Email them to set up ELLA Go on their phone.'},email);
     modal={type:'gosent',name:name.split(' ')[0],email}; renderModal(); return; }
   if(f.id==='reqForm'){ Store.set('requests',uid('r'),{merchant:'caribana',kind:modal.kind,qty:modal.kind==='station'?1:Math.max(1,+v('rq_qty')||1),note:v('rq_note'),createdAt:Date.now()});
     emailForm(`Device request · ${MERCHANT.name}`,{'Form':'Merchant portal · device request','Merchant':MERCHANT.name,'Request':modal.kind==='station'?'ELLA Station quote':`${Math.max(1,+v('rq_qty')||1)} more handheld(s)`,'Note':v('rq_note')}); modal=null; toast('Request sent. We’ll confirm by email.'); render(); }
@@ -2103,13 +2120,13 @@ const DEMO_CHIPS=['Book a demo','Pricing','How voice ordering works','Spanish su
 const ASK_INTENTS=[
  {id:'hello',k:['hi','hello','hey','good morning','good afternoon','yo'],a:()=>`Hi! I'm ELLA's assistant. I can answer questions about ELLA POS and set up a demo. What would you like to know?`,c:DEMO_CHIPS},
  {id:'spanish_hello',k:['hola','buenas','buenos dias','buenas tardes','espanol','español','precio','cuanto cuesta','cuánto'],a:()=>`¡Hola! ELLA toma pedidos por voz en inglés y en español. Este asistente responde en inglés por ahora, pero si nos deja su nombre y teléfono, alguien de nuestro equipo le llama en español.`,c:['Book a demo','Pricing']},
- {id:'pricing',k:['price','pricing','cost','how much','monthly','per month','subscription','fee','fees','expensive','cheap','afford'],a:()=>`ELLA pricing is simple:\n• ELLA Voice restaurant handheld: ${M(HANDHELD_PRICE)} one time + ${M(VOICE_FEE)} a month.\n• ELLA Go: the ELLA app on your own phone, free. You pay only per card payment.\n• ELLA Retail handheld: ${M(GO_PRICE)} one time + ${M(RETAIL_FEE)} a month.\n• ELLA Station countertop register: quoted per location + ${M(STATION_FEE)} a month.\n• You own the devices, on a ${CONTRACT_MONTHS}-month agreement with every feature included. Card processing is quoted for your business type and volume. Cash has no fee.\nExample: 4 ELLA Voice handhelds = ${M(4*HANDHELD_PRICE)} once, then ${M(4*VOICE_FEE)} a month. Full details on the <a href="#pricing">pricing page</a>.`,c:['Financing','Card processing rates','Compare to Toast','Book a demo']},
+ {id:'pricing',k:['price','pricing','cost','how much','monthly','per month','subscription','fee','fees','expensive','cheap','afford'],a:()=>`ELLA pricing is simple:\n• ELLA Voice restaurant handheld: ${M(HANDHELD_PRICE)} one time + ${M(VOICE_FEE)} a month.\n• ELLA Go: the ELLA app on your own phone, free. You pay only per card payment. Add voice ordering for ${M(GO_VOICE_FEE)} a month, first ${GO_VOICE_TRIAL_DAYS} days free.\n• ELLA Retail handheld: ${M(GO_PRICE)} one time + ${M(RETAIL_FEE)} a month.\n• ELLA Station countertop register: quoted per location + ${M(STATION_FEE)} a month.\n• You own the devices, on a ${CONTRACT_MONTHS}-month agreement with every feature included. Card processing is quoted for your business type and volume. Cash has no fee.\nExample: 4 ELLA Voice handhelds = ${M(4*HANDHELD_PRICE)} once, then ${M(4*VOICE_FEE)} a month. Full details on the <a href="#pricing">pricing page</a>.`,c:['Financing','Card processing rates','Compare to Toast','Book a demo']},
  {id:'toast',k:['toast','square','clover','spoton','lightspeed','compare','comparison','vs','versus','switch','switching','competitor','current pos','already have'],a:()=>`Most restaurants come to ELLA from Toast, Square or Clover. The big differences:\n• Voice ordering in English and Spanish: the guest speaks, the server confirms, the kitchen gets it.\n• You buy the hardware: ${M(HANDHELD_PRICE)} per handheld, vs ${M(749)} for a Toast Go 3 handheld.\n• Simple monthly app fees with every feature: ${M(VOICE_FEE)} a month per ELLA Voice handheld.\nIf you're under contract, tell us when it ends and we'll plan the switch around it, including moving your menu.`,c:['Book a demo','How long is setup?','Pricing']},
  {id:'voice',k:['voice','talk','speak','listen','hear','microphone','how does it work','how it works','ordering','noisy','loud','accurate','accuracy','mistake'],a:()=>`Here's how voice ordering works:\n1. The server holds the handheld at the table.\n2. The guest orders out loud: "ribeye, medium rare, fries."\n3. ELLA shows the order on screen and the server confirms or fixes it with a tap.\n4. It goes to the kitchen, and the guest can pay on the same device.\nNothing reaches the kitchen until the server confirms, so a noisy room can't send a wrong ticket. You can try it yourself in a demo.`,c:['Spanish support','Book a demo','Hardware']},
  {id:'spanish',k:['spanish','bilingual','language','languages','latino','hispanic','translate','translation'],a:()=>`ELLA understands orders in English and Spanish. A guest or server can order in Spanish ("término medio" lands as medium), and the kitchen ticket comes out the way your cooks read it. You can also run the whole menu in Spanish.`,c:['How voice ordering works','Book a demo']},
- {id:'hardware',k:['hardware','device','devices','handheld','handhelds','tablet','terminal','printer','printers','kitchen','kds','drawer','register','equipment'],a:()=>`ELLA's options:\n• ELLA Go: no device, the ELLA app on your Android phone or iPhone takes tap payments, free.\n• ELLA Retail: a payments handheld with a built-in receipt printer, ${M(GO_PRICE)} + ${M(RETAIL_FEE)} a month.\n• ELLA Voice: a voice-ordering handheld for restaurants, ${M(HANDHELD_PRICE)} + ${M(VOICE_FEE)} a month.\n• Receipt printer: ${M(RECEIPT_PRINTER_PRICE)}, shared by your handhelds.\n• Cash register drawer: ${M(DRAWER_PRICE)}.\n• ELLA Station for the host stand or bar: quoted per location + ${M(STATION_FEE)} a month.\nKitchen and bar printing are included in the software. See all devices on the <a href="#products">products page</a>.`,c:['Financing','Pricing','Book a demo']},
- {id:'goapp',k:['food truck','farmers market','pop-up','pop up','iphone','android','tap to pay','no hardware','ella go','my phone','vendor','retail','shop','salon','boutique'],a:()=>`For food trucks, markets and pop-ups, there's ELLA Go: download the ELLA app to your Android phone or iPhone and customers tap their card, phone or watch right on your phone. It's free, with no hardware to buy: you pay only a fee on each card payment. For a shop or salon counter with printed receipts, ELLA Retail is a payments handheld: ${M(GO_PRICE)} once + ${M(RETAIL_FEE)} a month. <a href="#" data-act="gosignup">Get ELLA Go</a>`,c:['Pricing','Book a demo']},
- {id:'finance',k:['finance','financing','loan for','payment plan','pay monthly','lease','leasing','monthly payments'],a:()=>`You can pay for devices in full or choose "Finance it" at checkout to apply with our equipment-financing partner. Decisions usually take minutes, subject to approval. You still own the hardware; ELLA doesn't lease.`,c:['Pricing','Book a demo']},
+ {id:'hardware',k:['hardware','device','devices','handheld','handhelds','tablet','terminal','printer','printers','kitchen','kds','drawer','register','equipment'],a:()=>`ELLA's options:\n• ELLA Go: no device, the ELLA app on your Android phone or iPhone takes tap payments, free. Voice ordering add-on ${M(GO_VOICE_FEE)} a month, ${GO_VOICE_TRIAL_DAYS} days free.\n• ELLA Retail: a payments handheld with a built-in receipt printer, ${M(GO_PRICE)} + ${M(RETAIL_FEE)} a month.\n• ELLA Voice: a voice-ordering handheld for restaurants, ${M(HANDHELD_PRICE)} + ${M(VOICE_FEE)} a month.\n• Receipt printer: ${M(RECEIPT_PRINTER_PRICE)}, shared by your handhelds.\n• Kitchen printer: ${M(KITCHEN_PRINTER_PRICE)}, for the kitchen or bar.\n• Cash register drawer: ${M(DRAWER_PRICE)}.\n• ELLA Station for the host stand or bar: quoted per location + ${M(STATION_FEE)} a month.\nKitchen and bar printing are included in the software. See all devices on the <a href="#products">products page</a>.`,c:['Financing','Pricing','Book a demo']},
+ {id:'goapp',k:['food truck','farmers market','pop-up','pop up','iphone','android','tap to pay','no hardware','ella go','my phone','vendor','retail','shop','salon','boutique'],a:()=>`For food trucks, markets and pop-ups, there's ELLA Go: download the ELLA app to your Android phone or iPhone and customers tap their card, phone or watch right on your phone. It's free, with no hardware to buy: you pay only a fee on each card payment. Want to take orders by voice? ELLA Go + Voice is ${M(GO_VOICE_FEE)} a month, with a ${GO_VOICE_TRIAL_DAYS}-day free trial. For a shop or salon counter with printed receipts, ELLA Retail is a payments handheld: ${M(GO_PRICE)} once + ${M(RETAIL_FEE)} a month. <a href="#" data-act="gosignup">Get ELLA Go</a>`,c:['Pricing','Book a demo']},
+ {id:'finance',k:['finance','financing','loan for','payment plan','pay monthly','lease','leasing','monthly payments'],a:()=>`You can pay for devices in full or choose "Finance it" at checkout to apply with our equipment-financing partner. $0 down. The financed price is the device price plus ${Math.round(FIN_MARKUP*100)}% (ELLA Voice $${finPrice(HANDHELD_PRICE)}, ELLA Retail $${finPrice(GO_PRICE)}), and the partner sets your monthly payment when you're approved. Decisions usually take minutes. You still own the hardware; ELLA doesn't lease.`,c:['Pricing','Book a demo']},
  {id:'rates',k:['rate','rates','processing','interchange','percentage','credit card fee','card fee','transaction fee','swipe fee','merchant fee'],a:()=>`Card processing is quoted for your restaurant based on business type and card volume, with every fee shown before you sign. Cash payments have no fee, and deposits go straight to your bank account. Share your monthly card sales and we'll send you a quote.`,c:['Get a quote','Book a demo']},
  {id:'capital',k:['capital','loan','loans','funding','cash advance','working capital','deposit','deposits','instant','payout','payouts'],a:()=>`ELLA offers Business Capital through lending partners: working capital for equipment, payroll or a slow season, based on your sales. Learn more on the <a href="#capital">Business Capital page</a>.`,c:['Book a demo','Pricing']},
  {id:'features',k:['feature','features','include','includes','included','what does it do','reservation','reservations','floor plan','split','time clock','clock in','payroll','employees','reports','reporting','loyalty','rewards','qr','pay at table','pay at the table','tips','tip','gift card','gift cards','multi','locations','location'],a:()=>`Every station includes all features:\n• Voice ordering in English and Spanish\n• Floor plan, split checks, kitchen and bar printing\n• Pay at the table: tap on the handheld or scan a QR code on the check\n• Phone-number loyalty program\n• Online reservations\n• Employees, PIN time clock and payroll export\n• Merchant portal with reports, and multi-location support\nGift cards are on the way; ask us about options for your restaurant.\nAnything specific you need? See it live in a demo.`,c:['Book a demo','Pricing','Hardware']},
